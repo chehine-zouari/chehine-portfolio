@@ -158,7 +158,7 @@
     }
 
     if (/\b(award|prize|medal|won|win|winner|recognition|recogni[sz]ed|honou?r|distinction)\b/.test(rawN))
-      return { paras: [`${who} has ${plural(D.awards.length, "award")} and distinction${D.awards.length === 1 ? "" : "s"}:`], list: D.awards.map((a) => ({ text: `${a.title} (${a.when})`, href: "#recognition" })), links: [{ label: "Open Recognition", href: "#recognition" }] };
+      return { paras: [`${who} has ${plural(D.awards.length, "award")} and distinction${D.awards.length === 1 ? "" : "s"}:`], list: D.awards.map((a) => ({ text: `${a.title} (${a.when}${a.category ? ", " + ({ individual: "individual award", chapter: "chapter award", competitive: "competitive result" })[a.category] : ""})`, href: "#recognition" })), links: [{ label: "Open Recognition", href: "#recognition" }] };
 
     if (/\b(flagship|abroad|countries|country|travel\w*|globe|international trips?)\b/.test(rawN) || /\bwhere\b.*\b(conference|congress|attend)/.test(rawN)) {
       const fl = [...D.flagships].sort((a, b) => b.year - a.year);

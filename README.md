@@ -86,3 +86,10 @@ Add the label **removal** to the pull request. Without it the check always fails
    - Do not allow bypassing the rules (so they apply to you too)
 5. Turn on two-factor authentication on GitHub and Vercel.
 6. In GitHub, **Issues, Labels**, create two labels: `correction` and `removal`.
+
+## Volunteering filters, society badges, award categories
+
+- The year chips are built automatically from each role's `start` / `end`. The newest year is selected on arrival; "All years" shows everything. A role appears in every year it was active. Each year shows the first 5 roles, with a "Show more" button for the rest.
+- Society badges on role cards use simple monogram badges by default. To use official logos, save them in `img/logos/` and list them in `unitLogos` in `profile.js`.
+- Each award has a `category`: `"individual"`, `"chapter"` or `"competitive"`.
+- The HPSBCP award title was corrected. That is an edit to an old entry, so its pull request needs the `correction` label.
