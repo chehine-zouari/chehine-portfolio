@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mohamed Iyadh Chehine Zouari · IEEE Volunteer Portfolio</title>
+  <meta name="description" content="IEEE volunteering portfolio of Mohamed Iyadh Chehine Zouari, IEEE Tunisia Section volunteer: leadership roles across PES, IAS, DEIS, WIE, YP and DataPort, events, awards and flagship conferences.">
+  <meta name="theme-color" content="#F6F3EC">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mohamed Iyadh Chehine Zouari · IEEE Volunteer Portfolio">
+  <meta property="og:description" content="Leadership roles, events, awards and flagship conferences across IEEE PES, IAS, DEIS, WIE, YP and DataPort.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2300629B'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' text-anchor='middle' fill='%23fff'%3ECZ%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#volunteering">Skip to content</a>
+
+  <header class="bar">
+    <div class="wrap bar__in">
+      <a class="mark" href="#top" aria-label="Back to top">
+        <span class="mark__cz">CZ</span>
+        <span class="mark__name" id="markName"></span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#volunteering">Volunteering</a>
+        <a href="#events">Events</a>
+        <a href="#recognition">Recognition</a>
+        <a href="#development">Development</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero wrap">
+      <div class="hero__text">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span id="tagline"></span></p>
+        <h1 class="name"><span id="nameFirst"></span> <span id="nameLast" class="name__last"></span></h1>
+        <div id="summary" class="lede"></div>
+        <p class="cta">
+          <a class="btn btn--solid" href="#volunteering">Explore the roles</a>
+          <a class="btn" href="#contact">Get in touch</a>
+        </p>
+      </div>
+      <aside class="now" aria-labelledby="nowTitle">
+        <h2 id="nowTitle" class="now__title">Currently</h2>
+        <ul id="nowList" class="now__list"></ul>
+      </aside>
+    </section>
+
+    <section class="stats wrap" aria-label="At a glance">
+      <dl id="stats" class="stats__grid"></dl>
+    </section>
+
+    <!-- VOLUNTEERING -->
+    <section id="volunteering" class="section wrap">
+      <header class="section__head">
+        <p class="section__no">01</p>
+        <div>
+          <h2>Volunteering</h2>
+          <p class="section__sub">Every IEEE role, newest first. Open a role for what I did and what came out of it.</p>
+        </div>
+      </header>
+
+      <div class="controls">
+        <div id="chips" class="chips" role="group" aria-label="Filter by unit"></div>
+        <div class="controls__right">
+          <span id="count" class="count" aria-live="polite"></span>
+          <button id="toggleAll" class="link" type="button">Expand all</button>
+        </div>
+      </div>
+
+      <h3 class="sub">Leadership roles</h3>
+      <div id="leadership" class="timeline"></div>
+
+      <h3 class="sub">Ambassador roles</h3>
+      <div id="ambassador" class="grid grid--2"></div>
+
+      <p id="empty" class="empty" hidden>No roles match this filter.</p>
+    </section>
+
+    <!-- EVENTS -->
+    <section id="events" class="section wrap">
+      <header class="section__head">
+        <p class="section__no">02</p>
+        <div>
+          <h2>Programs &amp; conferences</h2>
+          <p class="section__sub">IEEE programs, challenges and conferences I have taken part in, and in what capacity.</p>
+        </div>
+      </header>
+      <ul id="eventList" class="events"></ul>
+
+      <h3 class="sub">Flagship conferences attended</h3>
+      <div id="flagships" class="grid grid--3"></div>
+    </section>
+
+    <!-- RECOGNITION -->
+    <section id="recognition" class="section wrap">
+      <header class="section__head">
+        <p class="section__no">03</p>
+        <div>
+          <h2>Recognition</h2>
+          <p class="section__sub">Awards and distinctions.</p>
+        </div>
+      </header>
+      <ul id="awardList" class="awards"></ul>
+    </section>
+
+    <!-- DEVELOPMENT -->
+    <section id="development" class="section wrap">
+      <header class="section__head">
+        <p class="section__no">04</p>
+        <div>
+          <h2>Leadership development</h2>
+          <p class="section__sub">Programs and courses behind the volunteering.</p>
+        </div>
+      </header>
+      <div id="devList" class="grid grid--2"></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section wrap">
+      <header class="section__head">
+        <p class="section__no">05</p>
+        <div>
+          <h2>About</h2>
+          <p class="section__sub">Background and languages.</p>
+        </div>
+      </header>
+      <div class="about">
+        <div>
+          <h3 class="sub sub--tight">Education</h3>
+          <ul id="eduList" class="edu"></ul>
+        </div>
+        <div>
+          <h3 class="sub sub--tight">Languages</h3>
+          <ul id="langList" class="langs"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section wrap contact">
+      <header class="section__head">
+        <p class="section__no">06</p>
+        <div>
+          <h2>Contact</h2>
+          <p class="section__sub">Working on something together, or want a reference for a chapter or event? Write to me.</p>
+        </div>
+      </header>
+      <p class="contact__links" id="contactLinks"></p>
+      <noscript><p class="empty">This site needs JavaScript to show its content.</p></noscript>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <p>Personal website of <span id="footName"></span>. It is not an official IEEE website, and the views and content here are my own. IEEE and the names of its societies and programs are the property of IEEE.</p>
+    </div>
+  </footer>
+
+  <script src="roles.js"></script>
+  <script src="profile.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
