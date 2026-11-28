@@ -1,0 +1,35 @@
+name: Append-only check
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  roles-append-only:
+    name: Roles are append-only
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Compare roles.js with the version on main
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          ALLOW_EDITS: ${{ contains(github.event.pull_request.labels.*.name, 'correction') }}
+          ALLOW_REMOVALS: ${{ contains(github.event.pull_request.labels.*.name, 'removal') }}
+        run: |
+          if git cat-file -e "origin/${BASE_REF}:roles.js" 2>/dev/null; then
+            git show "origin/${BASE_REF}:roles.js" > "$RUNNER_TEMP/base-roles.js"
+          else
+            echo "No roles.js on ${BASE_REF} yet: validation only."
+          fi
+          node scripts/check-append-only.mjs "$RUNNER_TEMP/base-roles.js" roles.js
