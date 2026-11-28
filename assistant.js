@@ -285,16 +285,27 @@
     return s;
   };
 
-  const fab = h("button", { class: "fab", type: "button", "aria-haspopup": "dialog", "aria-controls": "askPanel", "aria-expanded": "false" }, icon(), h("span", { text: `Ask about ${who}` }));
+  const avatarSrc = (typeof PROFILE !== "undefined" && PROFILE.avatar) || "";
+  const face = (cls) => avatarSrc ? h("img", { class: cls, src: avatarSrc, alt: "", width: "56", height: "56", draggable: "false" }) : null;
+  const fab = h("button", { class: "fab" + (avatarSrc ? " fab--avatar" : ""), type: "button", "aria-haspopup": "dialog", "aria-controls": "askPanel", "aria-expanded": "false", "aria-label": `Ask about ${who}` },
+    avatarSrc ? h("span", { class: "fab__face" }, face("fab__img")) : icon(), h("span", { class: "fab__label", text: `Ask about ${who}` }));
+  const nudge = h("div", { class: "nudge", role: "status", hidden: true },
+    h("span", { text: `Hi, I can answer questions about ${who}'s IEEE work.` }),
+    h("button", { type: "button", class: "nudge__x", "aria-label": "Dismiss", text: "×" }));
   const log = h("div", { class: "ask__log", "aria-live": "polite" });
   const chips = h("div", { class: "ask__chips" });
   const input = h("input", { type: "text", placeholder: "Ask about roles, events, awards…", "aria-label": "Your question", autocomplete: "off", maxlength: "200" });
   const form = h("form", { class: "ask__form" }, input, h("button", { type: "submit", text: "Send" }));
   const closeBtn = h("button", { class: "ask__close", type: "button", "aria-label": "Close assistant", text: "×" });
   const panel = h("section", { class: "ask", id: "askPanel", role: "dialog", "aria-label": A.name, hidden: true },
-    h("div", { class: "ask__head" }, h("div", null, h("div", { class: "ask__title", text: A.name }), h("div", { class: "ask__sub", text: "Answers come only from this site" })), closeBtn),
+    h("div", { class: "ask__head" }, avatarSrc ? h("span", { class: "ask__face" }, face("ask__img")) : null, h("div", { class: "ask__who" }, h("div", { class: "ask__title", text: A.name }), h("div", { class: "ask__sub", text: "Answers come only from this site" })), closeBtn),
     log, chips, form, h("div", { class: "ask__note", text: "Runs in your browser. Nothing you type is sent or stored." }));
-  document.body.append(fab, panel);
+  document.body.append(fab, nudge, panel);
+  const hideNudge = () => { nudge.hidden = true; };
+  nudge.querySelector(".nudge__x").addEventListener("click", hideNudge);
+  if (!reduced) {
+    setTimeout(() => { if (panel.hidden && !nudge.dataset.seen) { nudge.hidden = false; nudge.dataset.seen = "1"; setTimeout(hideNudge, 9000); } }, 7000);
+  }
 
   const scroll = () => { log.scrollTop = log.scrollHeight; };
   const say = (text, me) => { const m = h("div", { class: `msg ${me ? "msg--me" : "msg--bot"}` }, h("p", { text })); log.append(m); scroll(); };
@@ -331,12 +342,14 @@
     const typing = h("div", { class: "msg msg--bot" }, h("span", { class: "typing" }, h("i"), h("i"), h("i")));
     const delay = reduced ? 0 : Math.min(900, 380 + res.paras.join(" ").length * 2);
     log.append(typing); scroll();
-    setTimeout(() => { typing.remove(); render(res); setChips(followUps()); }, delay);
+    panel.classList.add("is-thinking");
+    setTimeout(() => { typing.remove(); panel.classList.remove("is-thinking"); render(res); setChips(followUps()); }, delay);
   };
 
   let greeted = false;
   const setOpen = (open) => {
     panel.hidden = !open;
+    if (open) hideNudge();
     fab.setAttribute("aria-expanded", String(open));
     if (open) {
       if (!greeted) {
@@ -349,6 +362,8 @@
   };
 
   fab.addEventListener("click", () => setOpen(true));
+  nudge.addEventListener("click", (e) => { if (!e.target.closest(".nudge__x")) setOpen(true); });
+  window.addEventListener("assistant:open", () => setOpen(true));
   closeBtn.addEventListener("click", () => setOpen(false));
   form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
   panel.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });

@@ -125,6 +125,70 @@
     return h("details", { class: "role" + (cur ? " role--current" : ""), id: r.id }, summary, h("div", { class: "role__body" }, list, links));
   };
 
+  /* ---------- Ambassador roles: auto-advancing card deck ---------- */
+  let deckTimer = 0;
+  const buildDeck = (host, roles) => {
+    clearInterval(deckTimer);
+    host.replaceChildren();
+    delete host._go;
+    if (!roles.length) return;
+    const n = roles.length;
+    const cards = roles.map((r) =>
+      h("article", { class: "dcard", id: r.id },
+        h("div", { class: "dcard__top" }, h("span", { class: "dcard__period", text: r.period }), h("div", { class: "tags" }, r.units.map((u) => h("span", { class: "tag", text: u })))),
+        h("h3", { class: "dcard__title", text: r.title }),
+        h("p", { class: "dcard__org", text: r.org }),
+        h("ul", { class: "dcard__list" }, r.highlights.map((x) => h("li", null, h("strong", { text: x.label }), h("span", { text: x.text })))),
+        r.links && r.links.length ? h("div", { class: "role__links" }, r.links.map((l) => h("a", { href: l.url, target: "_blank", rel: "noopener noreferrer", text: `${l.label} ↗` }))) : null));
+    const stage = h("div", { class: "deck__stage" }, cards);
+    const dots = roles.map((r, i) => h("button", { type: "button", class: "deck__dot", "aria-label": `Show ${r.org}` }));
+    const prev = h("button", { type: "button", class: "car__btn", "aria-label": "Previous role", text: "←" });
+    const next = h("button", { type: "button", class: "car__btn", "aria-label": "Next role", text: "→" });
+    const count = h("span", { class: "car__count" });
+    const playBtn = h("button", { type: "button", class: "car__btn", "aria-pressed": "false", text: "Pause" });
+    playBtn.hidden = reduced || n < 2;
+    const bar = h("div", { class: "deck__bar" }, prev, h("div", { class: "deck__dots" }, dots), count, playBtn, next);
+    if (n < 2) bar.hidden = true;
+    host.append(stage, bar);
+
+    let active = 0, playing = !reduced, hovering = false, inView = false, holdUntil = 0;
+    const paint = () => {
+      cards.forEach((c, i) => {
+        const off = (i - active + n) % n;
+        const pos = off <= 2 ? String(off) : off === n - 1 ? "out" : "hide";
+        c.dataset.pos = pos;
+        c.toggleAttribute("inert", pos !== "0");
+      });
+      dots.forEach((d, i) => d.setAttribute("aria-current", String(i === active)));
+      count.textContent = `${String(active + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
+    };
+    const go = (i, manual) => { active = (i + n) % n; if (manual) holdUntil = performance.now() + 9000; paint(); };
+    prev.addEventListener("click", () => go(active - 1, true));
+    next.addEventListener("click", () => go(active + 1, true));
+    dots.forEach((d, i) => d.addEventListener("click", () => go(i, true)));
+    playBtn.addEventListener("click", () => {
+      playing = !playing;
+      playBtn.textContent = playing ? "Pause" : "Play";
+      playBtn.setAttribute("aria-pressed", String(!playing));
+    });
+    host.addEventListener("pointerenter", () => { hovering = true; });
+    host.addEventListener("pointerleave", () => { hovering = false; });
+    let sx = null;
+    stage.addEventListener("pointerdown", (e) => { sx = e.clientX; });
+    stage.addEventListener("pointerup", (e) => { if (sx !== null && Math.abs(e.clientX - sx) > 40) go(active + (e.clientX < sx ? 1 : -1), true); sx = null; });
+    host.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") go(active + 1, true);
+      if (e.key === "ArrowLeft") go(active - 1, true);
+    });
+    new IntersectionObserver((es) => { inView = es[0].isIntersecting; }).observe(host);
+    deckTimer = setInterval(() => {
+      if (n < 2 || !playing || hovering || !inView || document.hidden || performance.now() < holdUntil || host.contains(document.activeElement)) return;
+      go(active + 1, false);
+    }, 5200);
+    host._go = (id) => { const i = roles.findIndex((r) => r.id === id); if (i >= 0) go(i, true); };
+    paint();
+  };
+
   const matches = (r) => activeUnit === "All" || r.units.includes(activeUnit);
 
   const renderRoles = () => {
@@ -141,7 +205,7 @@
     });
 
     const ambHost = $("ambassador");
-    ambHost.replaceChildren(...amb.map(roleCard));
+    buildDeck(ambHost, amb);
     if (firstRender) reveal(ambHost);
 
     const shown = lead.length + amb.length;
@@ -182,51 +246,113 @@
   $("volunteering").addEventListener("toggle", syncToggle, true);
   window.addEventListener("beforeprint", () => document.querySelectorAll("details").forEach((d) => (d.open = true)));
 
-  /* ---------- Events ---------- */
-  D.events.forEach((e) => $("eventList").append(h("li", null, h("b", { text: e.name }), h("span", { text: e.role }))));
+  /* ---------- Events: self-moving carousel ---------- */
+  const evType = (r) =>
+    /chair|organi[sz]er|secretar|coordinator|representative/i.test(r) ? "Leadership"
+    : /speaker/i.test(r) ? "Speaker"
+    : /competitor/i.test(r) ? "Competitor"
+    : /ambassador/i.test(r) ? "Ambassador" : "Participant";
+  const EV_RANK = { Leadership: 0, Speaker: 1, Competitor: 2, Ambassador: 3, Participant: 4 };
 
-  /* ---------- Recognition: medals ---------- */
+  const buildEventCarousel = () => {
+    const track = $("eventTrack"), car = $("eventCar");
+    const evs = D.events.map((e, i) => ({ e, i, t: evType(e.role) })).sort((a, b) => EV_RANK[a.t] - EV_RANK[b.t] || a.i - b.i);
+    const n = evs.length;
+    const cards = evs.map(({ e, t }, k) =>
+      h("article", { class: `evc evc--${t.toLowerCase()}`, "aria-label": `${k + 1} of ${n}` },
+        h("div", { class: "evc__top" }, h("span", { class: "evc__type", text: t }), h("span", { class: "evc__no", text: String(k + 1).padStart(2, "0") })),
+        h("h3", { class: "evc__name", text: e.name }),
+        h("p", { class: "evc__role", text: e.role })));
+    track.append(...cards);
+
+    let idx = 0, playing = !reduced, hovering = false, inView = false, holdUntil = 0;
+    const count = $("carCount"), fill = $("carFill"), play = $("carPlay");
+    const centre = (i, behavior) => {
+      const c = cards[i];
+      track.scrollTo({ left: c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2, behavior: reduced ? "auto" : behavior });
+    };
+    let raf = 0;
+    const paint = () => {
+      raf = 0;
+      const mid = track.scrollLeft + track.clientWidth / 2;
+      let best = 0, bd = 1e9;
+      cards.forEach((c, i) => {
+        const d = c.offsetLeft + c.offsetWidth / 2 - mid, a = Math.abs(d);
+        if (a < bd) { bd = a; best = i; }
+        const k = Math.min(1, a / (track.clientWidth * 0.5));
+        c.style.setProperty("--s", (1 - 0.1 * k).toFixed(3));
+        c.style.setProperty("--o", (1 - 0.5 * k).toFixed(3));
+        c.style.setProperty("--r", `${(Math.sign(d) * -12 * k).toFixed(1)}deg`);
+      });
+      idx = best;
+      count.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
+      fill.style.width = `${((idx + 1) / n) * 100}%`;
+    };
+    track.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+    const hold = (ms = 6000) => { holdUntil = performance.now() + ms; };
+    const go = (i) => { hold(); centre((i + n) % n, "smooth"); };
+    $("carPrev").addEventListener("click", () => go(idx - 1));
+    $("carNext").addEventListener("click", () => go(idx + 1));
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1); }
+    });
+    ["pointerdown", "wheel", "touchstart"].forEach((ev) => track.addEventListener(ev, () => hold(), { passive: true }));
+    car.addEventListener("pointerenter", () => { hovering = true; });
+    car.addEventListener("pointerleave", () => { hovering = false; });
+    play.hidden = reduced;
+    play.textContent = playing ? "Pause" : "Play";
+    play.addEventListener("click", () => {
+      playing = !playing;
+      play.textContent = playing ? "Pause" : "Play";
+      play.setAttribute("aria-pressed", String(!playing));
+      play.setAttribute("aria-label", playing ? "Pause autoplay" : "Start autoplay");
+    });
+    new IntersectionObserver((es) => { inView = es[0].isIntersecting; }).observe(car);
+    setInterval(() => {
+      if (!playing || hovering || !inView || document.hidden || performance.now() < holdUntil || car.contains(document.activeElement)) return;
+      const next = idx + 1;
+      if (next >= n) centre(0, "auto"); else centre(next, "smooth");
+    }, 3200);
+    const settle = () => { centre(idx, "auto"); paint(); };
+    window.addEventListener("resize", settle);
+    requestAnimationFrame(settle);
+    window.addEventListener("load", settle);
+  };
+  buildEventCarousel();
+
+  /* ---------- Recognition: trophy shelf ---------- */
   const star = () => {
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "medal__star");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "trophy__star");
     const path = document.createElementNS(ns, "path");
     path.setAttribute("d", "M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8 6.6 19.7l1-6.1L3.2 9.3l6.1-.9z");
     svg.append(path);
     return svg;
   };
-
+  const awardBox = $("awardDetail");
+  const trophies = [];
+  const showAward = (a) => {
+    trophies.forEach((t) => t.btn.setAttribute("aria-pressed", String(t.a === a)));
+    awardBox.replaceChildren(
+      h("div", { class: "award__when", text: a.when }),
+      h("h3", { class: "award__t", text: a.title }),
+      a.detail ? h("p", { class: "award__d", text: a.detail }) : null,
+      a.roleId ? h("a", { class: "award__link", href: `#${a.roleId}`, text: "See the role →" }) : null);
+    awardBox.classList.remove("is-in"); void awardBox.offsetWidth; awardBox.classList.add("is-in");
+  };
   D.awards.forEach((a, i) => {
-    const flip = h("div", { class: "medal__flip" });
-    const toggle = (on) => {
-      flip.classList.toggle("is-flipped", on);
-      front.toggleAttribute("inert", on);
-      back.toggleAttribute("inert", !on);
-      frontBtn.setAttribute("aria-expanded", String(on));
-      (on ? backBtn : frontBtn).focus({ preventScroll: true });
-    };
-    const frontBtn = h("button", { class: "medal__btn", type: "button", "aria-expanded": "false" },
-      h("span", { class: "medal__disc" }, star(), h("span", { class: "medal__year", text: a.when.replace(" mandate", "") })),
-      h("span", { class: "medal__title", text: a.title }),
-      h("span", { class: "medal__hint", text: "Turn over" }));
-    const front = h("div", { class: "medal__face medal__front" }, frontBtn);
-
-    const roleLink = a.roleId ? h("a", { class: "medal__link", href: `#${a.roleId}`, text: "See the role →" }) : null;
-    const backBtn = h("button", { class: "medal__back-btn", type: "button", text: "← Back" });
-    const back = h("div", { class: "medal__face medal__back", inert: true },
-      h("div", { class: "medal__when", text: a.when }),
-      h("div", { class: "medal__t", text: a.title }),
-      a.detail && h("p", { class: "medal__d", text: a.detail }),
-      h("div", { class: "medal__actions" }, roleLink, backBtn));
-    frontBtn.addEventListener("click", () => toggle(true));
-    backBtn.addEventListener("click", () => toggle(false));
-    back.addEventListener("keydown", (e) => { if (e.key === "Escape") toggle(false); });
-
-    flip.append(front, back);
-    const wrap = h("div", { class: `medal medal--${a.tone || "blue"}` }, h("div", { class: "medal__tilt" }, flip));
-    tilt(wrap.firstChild, 8);
-    $("medals").append(reveal(wrap, i * 0.08));
+    const btn = h("button", { class: `trophy trophy--${a.tone || "blue"}`, type: "button", "aria-pressed": "false" },
+      h("span", { class: "trophy__ribbon", "aria-hidden": "true" }),
+      h("span", { class: "trophy__disc" }, star(), h("span", { class: "trophy__year", text: a.when.replace(" mandate", "") }), h("span", { class: "trophy__shine", "aria-hidden": "true" })),
+      h("span", { class: "trophy__plaque", text: a.title }));
+    btn.addEventListener("click", () => showAward(a));
+    tilt(btn, 9);
+    trophies.push({ a, btn });
+    $("medals").append(reveal(h("div", { class: "trophy__cell" }, btn), i * 0.09));
   });
+  if (D.awards.length) showAward(D.awards[0]);
 
   /* ---------- Leadership development ---------- */
   D.development.forEach((d, i) =>
@@ -243,19 +369,64 @@
   );
 
   /* ---------- About + contact ---------- */
-  P.education.forEach((e) =>
-    $("eduList").append(h("li", null, h("div", { class: "edu__school", text: e.school }), h("div", { class: "edu__degree", text: e.degree }), e.when && h("div", { class: "edu__when", text: e.when })))
+  if (P.photo) { $("aboutImg").src = P.photo.src; $("aboutImg").alt = P.photo.alt; }
+  $("photoCap").textContent = `${P.location} · IEEE volunteer since ${P.volunteeringSince}`;
+  $("bio").textContent = P.bio || "";
+
+  units.filter((u) => u !== "Other").forEach((u) => {
+    const nRoles = D.roles.filter((r) => r.units.includes(u)).length;
+    const b = h("button", { type: "button", class: "focus__chip", title: (P.unitNames && P.unitNames[u]) || u },
+      h("b", { text: u }), h("span", { text: String(nRoles) }));
+    b.addEventListener("click", () => { setUnit(u); $("volunteering").scrollIntoView({ behavior: reduced ? "auto" : "smooth" }); });
+    $("focus").append(b);
+  });
+
+  P.education.forEach((e, i) =>
+    $("eduList").append(reveal(h("li", null, h("div", { class: "edu__school", text: e.school }), h("div", { class: "edu__degree", text: e.degree }), e.when && h("div", { class: "edu__when", text: e.when })), i * 0.07))
   );
-  P.languages.forEach((l) => $("langList").append(h("li", null, l.name, h("span", { text: l.level }))));
+
+  const LEVEL = { native: 1, c2: 0.95, c1: 0.85, b2: 0.7, b1: 0.5, a2: 0.35, a1: 0.2, n1: 0.8, n2: 0.6, n3: 0.4, n4: 0.25, n5: 0.15 };
+  const ringSvg = (frac) => {
+    const ns = "http://www.w3.org/2000/svg", C = 2 * Math.PI * 34;
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 80 80"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "ring__svg");
+    const mk = (cls) => { const c = document.createElementNS(ns, "circle"); c.setAttribute("cx", "40"); c.setAttribute("cy", "40"); c.setAttribute("r", "34"); c.setAttribute("class", cls); return c; };
+    const fg = mk("ring__fg");
+    fg.style.setProperty("--c", C.toFixed(1)); fg.style.setProperty("--off", (C * (1 - frac)).toFixed(1));
+    svg.append(mk("ring__bg"), fg);
+    return svg;
+  };
+  P.languages.forEach((l, i) => {
+    const frac = LEVEL[l.level.toLowerCase()] ?? 0.5;
+    $("langList").append(reveal(h("li", { class: "ring" },
+      h("div", { class: "ring__dial" }, ringSvg(frac), h("span", { class: "ring__lvl", text: l.level })),
+      h("span", { class: "ring__name", text: l.name })), i * 0.06));
+  });
 
   const mail = `${P.email.user}@${P.email.domain}`;
+  const copyBtn = h("button", { class: "btn btn--solid", type: "button", text: "Copy email" });
+  copyBtn.addEventListener("click", async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(mail); ok = true; } catch (_) {
+      const t = h("textarea", { "aria-hidden": "true" }); t.value = mail; document.body.append(t); t.select();
+      try { ok = document.execCommand("copy"); } catch (_) {} t.remove();
+    }
+    copyBtn.textContent = ok ? "Copied ✓" : mail;
+    setTimeout(() => { copyBtn.textContent = "Copy email"; }, 2000);
+  });
+  const askBtn = h("button", { class: "btn btn--ghost-on-dark btn--ask", type: "button" },
+    P.avatar ? h("img", { src: P.avatar, alt: "", width: "24", height: "24" }) : null, "Ask the assistant");
+  askBtn.addEventListener("click", () => window.dispatchEvent(new CustomEvent("assistant:open")));
   $("contactLinks").append(
-    h("a", { class: "btn btn--solid", href: `mailto:${mail}`, text: mail }),
-    h("a", { class: "btn", href: P.linkedin, target: "_blank", rel: "noopener noreferrer", text: "LinkedIn ↗" })
+    copyBtn,
+    h("a", { class: "btn btn--ghost-on-dark", href: `mailto:${mail}`, text: "Send an email" }),
+    h("a", { class: "btn btn--ghost-on-dark", href: P.linkedin, target: "_blank", rel: "noopener noreferrer", text: "LinkedIn ↗" }),
+    askBtn
   );
+  $("contactLoc").textContent = P.location;
 
   /* Fade-in for whole blocks */
-  document.querySelectorAll(".section__head, .controls, .events, .globe-wrap, .about, .contact__links, .stats__grid, .sub").forEach((n) => reveal(n));
+  document.querySelectorAll(".section__head, .controls, .globe-wrap, .about, .cta-panel, .stats__grid, .sub, .car").forEach((n) => reveal(n));
 
   renderRoles();
 
@@ -265,6 +436,12 @@
     if (!id) return;
     let node = document.getElementById(id);
     if (!node && D.roles.some((r) => r.id === id)) { setUnit("All"); node = document.getElementById(id); }
+    if (node && node.classList.contains("dcard")) {
+      const host = $("ambassador");
+      if (host._go) host._go(id);
+      host.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+      return;
+    }
     if (node && node.tagName === "DETAILS") {
       node.open = true;
       node.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
