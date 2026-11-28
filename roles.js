@@ -10,7 +10,9 @@
     A role with no `end` is shown as current.
   - `units` drives the filter chips: PES, IAS, IES, WIE, DEIS, YP, R8, DataPort, Other.
   - A new flagship needs `lat` and `lng` (decimal degrees) to appear on the globe.
-  - Awards: `tone` is "gold" or "blue"; `roleId` (optional) links the medal to a role's id.
+  - Awards: `tone` is "gold" or "blue"; `roleId` (optional) links the medal to a role's id;
+    `category` is "individual" (personal award), "chapter" (awarded to a chapter or unit you led)
+    or "competitive" (contest result or competitive selection).
 */
 
 const PORTFOLIO = {
@@ -387,10 +389,10 @@ const PORTFOLIO = {
 
   /* Awards and recognition */
   awards: [
-    { id: "aw-ias-cmd-outstanding-member-2025", title: "IEEE IAS CMD Outstanding Member Award", when: "2025", detail: "Outstanding Student Branch Chapter Chair", tone: "gold", roleId: "2024-ias-pes-jc-chair" },
-    { id: "aw-local-student-paper-contest-2024", title: "First Place, IEEE Local Student Paper Contest", when: "2024", detail: "", tone: "gold" },
-    { id: "aw-high-performing-sbc-2024", title: "IEEE High Performing Student Branch Chapter Award", when: "2024 mandate", detail: "Earned while chairing the IAS PES ENIT Student Branch Joint Chapter", tone: "blue", roleId: "2024-ias-pes-jc-chair" },
-    { id: "aw-pes-day-2023-best-ambassador", title: "IEEE PES Day 2023 Best Ambassador, Tunisia Section", when: "2023", detail: "Ranked 1st out of 45+ candidates", tone: "gold", roleId: "2023-pes-day-ambassador" }
+    { id: "aw-ias-cmd-outstanding-member-2025", title: "IEEE IAS CMD Outstanding Member Award", when: "2025", detail: "Outstanding Student Branch Chapter Chair", tone: "gold", category: "individual", roleId: "2024-ias-pes-jc-chair" },
+    { id: "aw-local-student-paper-contest-2024", title: "First Place, IEEE Local Student Paper Contest", when: "2024", detail: "", tone: "gold", category: "competitive" },
+    { id: "aw-high-performing-sbc-2024", title: "IEEE PES High Performing Student Branch Chapter (HPSBCP) Award", when: "2024 mandate", detail: "Earned by the chapter while I chaired the IAS PES ENIT Student Branch Joint Chapter", tone: "blue", category: "chapter", roleId: "2024-ias-pes-jc-chair" },
+    { id: "aw-pes-day-2023-best-ambassador", title: "IEEE PES Day 2023 Best Ambassador, Tunisia Section", when: "2023", detail: "Ranked 1st out of 45+ candidates", tone: "gold", category: "competitive", roleId: "2023-pes-day-ambassador" }
   ],
 
   /* Leadership programs and certifications */

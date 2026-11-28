@@ -513,3 +513,35 @@ a:hover { color: var(--blue); }
   .fab__face, .fab__face::after, .ask__img, .is-thinking .ask__face::before { animation: none; }
   .ring__fg, .car__progress i { transition: none; }
 }
+
+
+/* ---------- Year filter, society badges, show more, award categories ---------- */
+.filters { display: grid; gap: .6rem; }
+.chips--year .chip { font-family: var(--mono); font-size: .8rem; }
+.chips--year .chip[aria-pressed="false"] { background: transparent; }
+.role summary { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1rem; align-items: start; }
+.role__main { min-width: 0; }
+.ubadges { display: flex; flex-direction: column; gap: .3rem; padding-top: .1rem; }
+.ubadge { --u: #00629b; width: 2.6rem; height: 2.6rem; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--u) 12%, #fff); border: 1.5px solid color-mix(in srgb, var(--u) 55%, #fff); color: var(--u); overflow: hidden; flex: none; }
+.ubadge__txt { font: 600 .66rem/1 var(--mono); letter-spacing: .02em; }
+.ubadge img { width: 78%; height: 78%; object-fit: contain; }
+.ubadges .ubadge:nth-child(2) { width: 1.7rem; height: 1.7rem; border-radius: 9px; align-self: center; }
+.ubadges .ubadge:nth-child(2) .ubadge__txt { font-size: .5rem; }
+.ubadge[data-unit="PES"] { --u: #0f766e; } .ubadge[data-unit="IAS"] { --u: #1d4ed8; } .ubadge[data-unit="IES"] { --u: #4f46e5; }
+.ubadge[data-unit="WIE"] { --u: #a21caf; } .ubadge[data-unit="DEIS"] { --u: #b45309; } .ubadge[data-unit="YP"] { --u: #0e7490; }
+.ubadge[data-unit="R8"] { --u: #00629b; } .ubadge[data-unit="DataPort"] { --u: #475569; } .ubadge[data-unit="Other"] { --u: #64748b; }
+.role[open] .ubadges, .role summary { }
+.dcard__period { display: inline-flex; align-items: center; gap: .55rem; }
+.dcard__period .ubadges { flex-direction: row; }
+.dcard__period .ubadge { width: 1.7rem; height: 1.7rem; border-radius: 8px; }
+.dcard__period .ubadge__txt { font-size: .5rem; }
+.year__more { display: grid; gap: .8rem; }
+.year__more[hidden] { display: none; }
+.more { justify-self: start; font: 500 .85rem/1 var(--sans, inherit); padding: .6rem 1rem; border-radius: 999px; border: 1px dashed var(--blue); background: transparent; color: var(--blue-ink); cursor: pointer; }
+.more:hover { background: var(--blue); color: #fff; border-style: solid; }
+.trophy__cell { flex-direction: column; align-items: center; gap: .55rem; }
+.trophy__cat { font: 500 .66rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #9fb7cc; }
+.award__cat { margin-left: .8rem; padding: .22rem .55rem; border: 1px solid rgba(245,165,36,.5); border-radius: 999px; color: #ffd27a; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; }
+@media (max-width: 560px) { .ubadge { width: 2.2rem; height: 2.2rem; } .role summary { gap: 0 .7rem; padding-right: 2.6rem; } }
+.shelf__row { align-items: start; padding-bottom: 1.6rem; }
+.trophy__cat { position: static; display: block; text-align: center; }

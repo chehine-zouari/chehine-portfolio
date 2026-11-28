@@ -27,6 +27,12 @@
   const UNIT_ORDER = ["PES", "IAS", "IES", "WIE", "DEIS", "YP", "R8", "DataPort", "Other"];
   const UNIT_LABEL = { Other: "Other events" };
   let activeUnit = "All";
+  let activeYear = "All";
+  const PAGE = 5; /* roles shown per year before "Show more" */
+  const NOW_YEAR = new Date().getFullYear();
+  const yr = (v) => parseInt(String(v).slice(0, 4), 10);
+  /* A role is "active" in every year from its start to its end (or this year if it is current). */
+  const activeIn = (r, y) => y >= yr(r.start) && y <= (r.end ? yr(r.end) : Math.max(NOW_YEAR, yr(r.start)));
   let firstRender = true;
 
   /* ---------- Motion helpers ---------- */
@@ -111,13 +117,23 @@
     if (animate) countUp(dd, value);
   });
 
+  /* ---------- Society badges ----------
+     Official logos can be added in profile.js (unitLogos). Until then a neutral monogram badge is shown. */
+  const badge = (u, size = "") => {
+    const src = P.unitLogos && P.unitLogos[u];
+    const label = (P.unitNames && P.unitNames[u]) || u;
+    return h("span", { class: "ubadge" + (size ? " ubadge--" + size : ""), "data-unit": u, title: label },
+      src ? h("img", { src, alt: "", loading: "lazy" }) : h("span", { class: "ubadge__txt", text: u === "DataPort" ? "DP" : u === "Other" ? "·" : u }));
+  };
+  const badges = (units) => h("span", { class: "ubadges", "aria-hidden": "true" }, units.slice(0, 2).map((u) => badge(u)));
+
   /* ---------- Role cards ---------- */
   const roleCard = (r) => {
     const cur = isCurrent(r);
     const meta = h("div", { class: "role__meta" }, h("span", { text: r.period }), cur && h("span", { class: "badge", text: "Current" }));
     const tags = h("div", { class: "tags" }, r.units.map((u) => h("span", { class: "tag", text: u })));
     const peek = r.highlights.map((x) => x.label).join(" · ");
-    const summary = h("summary", null, meta, h("div", { class: "role__title", text: r.title }), h("div", { class: "role__org", text: r.org }), h("div", { class: "role__peek", text: peek }), tags);
+    const summary = h("summary", null, badges(r.units), h("div", { class: "role__main" }, meta, h("div", { class: "role__title", text: r.title }), h("div", { class: "role__org", text: r.org }), h("div", { class: "role__peek", text: peek }), tags));
     const list = h("ul", null, r.highlights.map((x) => h("li", null, h("strong", { text: x.label }), h("span", { text: x.text }))));
     const links = r.links && r.links.length
       ? h("div", { class: "role__links" }, r.links.map((l) => h("a", { href: l.url, target: "_blank", rel: "noopener noreferrer", text: `${l.label} ↗` })))
@@ -135,7 +151,7 @@
     const n = roles.length;
     const cards = roles.map((r) =>
       h("article", { class: "dcard", id: r.id },
-        h("div", { class: "dcard__top" }, h("span", { class: "dcard__period", text: r.period }), h("div", { class: "tags" }, r.units.map((u) => h("span", { class: "tag", text: u })))),
+        h("div", { class: "dcard__top" }, h("span", { class: "dcard__period" }, badges(r.units), r.period), h("div", { class: "tags" }, r.units.map((u) => h("span", { class: "tag", text: u })))),
         h("h3", { class: "dcard__title", text: r.title }),
         h("p", { class: "dcard__org", text: r.org }),
         h("ul", { class: "dcard__list" }, r.highlights.map((x) => h("li", null, h("strong", { text: x.label }), h("span", { text: x.text })))),
@@ -189,7 +205,7 @@
     paint();
   };
 
-  const matches = (r) => activeUnit === "All" || r.units.includes(activeUnit);
+  const matches = (r) => (activeUnit === "All" || r.units.includes(activeUnit)) && (activeYear === "All" || activeIn(r, activeYear));
 
   const renderRoles = () => {
     const lead = sorted(D.roles.filter((r) => r.kind === "leadership" && matches(r)));
@@ -197,10 +213,27 @@
 
     const host = $("leadership");
     host.replaceChildren();
-    const years = [...new Set(lead.map((r) => r.start.slice(0, 4)))];
-    years.forEach((y, i) => {
-      const items = lead.filter((r) => r.start.startsWith(y));
-      const row = h("div", { class: "year" }, h("div", { class: "year__label", text: y }), h("div", { class: "year__items" }, items.map(roleCard)));
+    /* One group per start year; when a year is chosen, one group holding everything active that year. */
+    const groups = activeYear === "All"
+      ? [...new Set(lead.map((r) => r.start.slice(0, 4)))].map((y) => [y, lead.filter((r) => r.start.startsWith(y))])
+      : lead.length ? [[String(activeYear), lead]] : [];
+    groups.forEach(([y, items], i) => {
+      const box = h("div", { class: "year__items" });
+      const first = items.slice(0, PAGE), rest = items.slice(PAGE);
+      box.append(...first.map(roleCard));
+      if (rest.length) {
+        const more = h("div", { class: "year__more", hidden: true }, rest.map(roleCard));
+        const btn = h("button", { class: "more", type: "button", "aria-expanded": "false", text: `Show ${rest.length} more ${rest.length === 1 ? "role" : "roles"} from ${y}` });
+        btn.addEventListener("click", () => {
+          const open = more.hidden;
+          more.hidden = !open;
+          btn.setAttribute("aria-expanded", String(open));
+          btn.textContent = open ? "Show fewer" : `Show ${rest.length} more ${rest.length === 1 ? "role" : "roles"} from ${y}`;
+          syncToggle();
+        });
+        box.append(more, btn);
+      }
+      const row = h("div", { class: "year" }, h("div", { class: "year__label", text: y }), box);
       host.append(firstRender ? reveal(row, Math.min(i, 2) * 0.05) : row);
     });
 
@@ -209,7 +242,7 @@
     if (firstRender) reveal(ambHost);
 
     const shown = lead.length + amb.length;
-    $("count").textContent = `${shown} of ${D.roles.length} roles`;
+    $("count").textContent = `${shown} of ${D.roles.length} roles` + (activeYear !== "All" ? ` · ${activeYear}` : "");
     $("empty").hidden = shown !== 0;
     document.querySelectorAll("#volunteering .sub").forEach((el, i) => (el.hidden = (i === 0 ? lead : amb).length === 0));
     firstRender = false;
@@ -229,7 +262,28 @@
     b.addEventListener("click", () => setUnit(u));
     $("chips").append(b);
   });
-  window.setUnitFilter = setUnit; /* used by the hero constellation */
+
+  /* Year chips: newest year first. The latest year is selected on arrival. */
+  const roleYears = [...new Set(D.roles.flatMap((r) => { const a = yr(r.start), b = r.end ? yr(r.end) : Math.max(NOW_YEAR, a); return Array.from({ length: b - a + 1 }, (_, k) => a + k); }))].sort((a, b) => b - a);
+  const setYear = (y) => {
+    activeYear = roleYears.includes(Number(y)) ? Number(y) : "All";
+    $("yearChips").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.year === String(activeYear))));
+    renderRoles();
+  };
+  const defaultYear = roleYears.find((y) => D.roles.some((r) => activeIn(r, y))) || "All";
+  activeYear = defaultYear;
+  ["All", ...roleYears].forEach((y) => {
+    const b = h("button", { class: "chip", type: "button", "data-year": String(y), "aria-pressed": String(String(y) === String(activeYear)), text: y === "All" ? "All years" : String(y) });
+    b.addEventListener("click", () => setYear(y));
+    $("yearChips").append(b);
+  });
+  window.setYearFilter = setYear;
+  /* External callers (constellation, focus chips) want every year of that unit. */
+  window.setUnitFilter = (u) => {
+    activeYear = "All";
+    $("yearChips").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.year === "All")));
+    setUnit(u);
+  };
 
   /* ---------- Expand / collapse all ---------- */
   const allDetails = () => [...document.querySelectorAll("#volunteering details.role")];
@@ -244,7 +298,7 @@
     syncToggle();
   });
   $("volunteering").addEventListener("toggle", syncToggle, true);
-  window.addEventListener("beforeprint", () => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+  window.addEventListener("beforeprint", () => { document.querySelectorAll(".year__more").forEach((m) => (m.hidden = false)); document.querySelectorAll("details").forEach((d) => (d.open = true)); });
 
   /* ---------- Events: self-moving carousel ---------- */
   const evType = (r) =>
@@ -331,18 +385,21 @@
     svg.append(path);
     return svg;
   };
+  const CAT = { individual: "Individual award", chapter: "Chapter award", competitive: "Competitive result" };
+  const CAT_ORDER = ["individual", "chapter", "competitive"];
   const awardBox = $("awardDetail");
   const trophies = [];
   const showAward = (a) => {
     trophies.forEach((t) => t.btn.setAttribute("aria-pressed", String(t.a === a)));
     awardBox.replaceChildren(
-      h("div", { class: "award__when", text: a.when }),
+      h("div", { class: "award__when" }, a.when, a.category && CAT[a.category] ? h("span", { class: "award__cat", text: CAT[a.category] }) : null),
       h("h3", { class: "award__t", text: a.title }),
       a.detail ? h("p", { class: "award__d", text: a.detail }) : null,
       a.roleId ? h("a", { class: "award__link", href: `#${a.roleId}`, text: "See the role →" }) : null);
     awardBox.classList.remove("is-in"); void awardBox.offsetWidth; awardBox.classList.add("is-in");
   };
-  D.awards.forEach((a, i) => {
+  const awardList = D.awards.map((a, i) => ({ a, i })).sort((x, y) => (CAT_ORDER.indexOf(x.a.category) + 1 || 9) - (CAT_ORDER.indexOf(y.a.category) + 1 || 9) || x.i - y.i).map((x) => x.a);
+  awardList.forEach((a, i) => {
     const btn = h("button", { class: `trophy trophy--${a.tone || "blue"}`, type: "button", "aria-pressed": "false" },
       h("span", { class: "trophy__ribbon", "aria-hidden": "true" }),
       h("span", { class: "trophy__disc" }, star(), h("span", { class: "trophy__year", text: a.when.replace(" mandate", "") }), h("span", { class: "trophy__shine", "aria-hidden": "true" })),
@@ -350,9 +407,9 @@
     btn.addEventListener("click", () => showAward(a));
     tilt(btn, 9);
     trophies.push({ a, btn });
-    $("medals").append(reveal(h("div", { class: "trophy__cell" }, btn), i * 0.09));
+    $("medals").append(reveal(h("div", { class: "trophy__cell" }, btn, a.category && CAT[a.category] ? h("span", { class: "trophy__cat", text: CAT[a.category] }) : null), i * 0.09));
   });
-  if (D.awards.length) showAward(D.awards[0]);
+  if (awardList.length) showAward(awardList[0]);
 
   /* ---------- Leadership development ---------- */
   D.development.forEach((d, i) =>
@@ -377,7 +434,7 @@
     const nRoles = D.roles.filter((r) => r.units.includes(u)).length;
     const b = h("button", { type: "button", class: "focus__chip", title: (P.unitNames && P.unitNames[u]) || u },
       h("b", { text: u }), h("span", { text: String(nRoles) }));
-    b.addEventListener("click", () => { setUnit(u); $("volunteering").scrollIntoView({ behavior: reduced ? "auto" : "smooth" }); });
+    b.addEventListener("click", () => { window.setUnitFilter(u); $("volunteering").scrollIntoView({ behavior: reduced ? "auto" : "smooth" }); });
     $("focus").append(b);
   });
 
@@ -435,7 +492,9 @@
     const id = decodeURIComponent(location.hash.slice(1));
     if (!id) return;
     let node = document.getElementById(id);
-    if (!node && D.roles.some((r) => r.id === id)) { setUnit("All"); node = document.getElementById(id); }
+    if (!node && D.roles.some((r) => r.id === id)) { activeUnit = "All"; $("chips").querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.unit === "All"))); setYear("All"); node = document.getElementById(id); }
+    const hiddenBox = node && node.closest(".year__more");
+    if (hiddenBox && hiddenBox.hidden) hiddenBox.parentElement.querySelector(".more").click();
     if (node && node.classList.contains("dcard")) {
       const host = $("ambassador");
       if (host._go) host._go(id);

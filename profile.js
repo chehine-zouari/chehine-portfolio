@@ -37,6 +37,13 @@ const PROFILE = {
     Other: "Other IEEE events"
   },
 
+  /* Society logos shown on role cards. Leave empty to use simple monogram badges.
+     To use an official logo, save it in img/logos/ and add a line, e.g.  PES: "img/logos/pes.svg"
+     (get logos from each society's brand resources and follow IEEE's logo-use rules). */
+  unitLogos: {
+    /* PES: "img/logos/pes.svg", IAS: "img/logos/ias.svg", WIE: "img/logos/wie.svg", */
+  },
+
   /* The site assistant. `shortName` is how it refers to you in answers. */
   assistant: { name: "Site assistant", shortName: "Chehine" },
 
