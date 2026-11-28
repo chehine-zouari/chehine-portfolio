@@ -29,7 +29,7 @@ const PROFILE = {
     {
       school: "National Engineering School of Tunis (ENIT), University of Tunis El Manar",
       degree: "Engineering Degree in Industrial Engineering, minor: Data Science for Smart Industry",
-      when: ""
+      when: "Sep 2022 – Oct 2026"
     },
     {
       school: "Faculty of Engineering, McMaster University (Canada)",
