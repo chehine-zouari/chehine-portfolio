@@ -34,7 +34,7 @@ const PROFILE = {
     {
       school: "Faculty of Engineering, McMaster University (Canada)",
       degree: "Undergraduate Visiting Researcher Student, MITACS GRI 2026",
-      when: "May – Jul 2026"
+      when: "May – Jul 2026" 
     },
     {
       school: "Preparatory Institute for Engineering Studies of Nabeul (IPEIN), University of Carthage",
