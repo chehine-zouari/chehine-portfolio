@@ -5,6 +5,8 @@
 // Fails (exit 1) when, compared with the base version:
 //   - an existing entry was removed        (unless ALLOW_REMOVALS=true)
 //   - an existing entry was changed        (unless ALLOW_EDITS=true)
+// Allowed without a label: adding NEW fields to an old entry, and closing a current role
+// (adding "end" and updating "period").
 // and always fails when the new file is malformed (missing fields, duplicate ids...).
 // If the base file does not exist yet (first upload), only the validation runs.
 
@@ -85,6 +87,12 @@ if (baseFile && existsSync(baseFile)) {
         if (allowRemovals) notes.push(`${msg} (allowed by the "removal" label)`);
         else errors.push(`${msg} Existing entries must stay. Add the "removal" label to the pull request only if this is intentional.`);
       } else if (canon(now) !== canon(old)) {
+        /* Adding new fields to an old entry (for example coordinates) never alters
+           what was there, so it is allowed: every existing field must be identical. */
+        if (Object.keys(old).every((k) => canon(now[k]) === canon(old[k]))) {
+          notes.push(`${name}: "${old.id}" gained new fields (${Object.keys(now).filter((k) => !(k in old)).join(", ")}).`);
+          continue;
+        }
         /* Closing a current role is the one change allowed without a label:
            only "end" is added and "period" is updated, everything else is identical. */
         const strip = ({ end, period, ...rest }) => rest;

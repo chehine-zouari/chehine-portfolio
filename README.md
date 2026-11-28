@@ -7,6 +7,9 @@ Static IEEE volunteering portfolio. No framework, no build step.
 | `roles.js` | All roles, events, flagships, awards, courses | Add entries only (protected) |
 | `profile.js` | Name, summary, education, languages, contact | Freely |
 | `index.html`, `style.css`, `app.js` | The page itself | Rarely |
+| `globe.js`, `land.js` | The flagship-conference globe (`land.js` is generated map data) | No |
+| `constellation.js` | The hero graphic (units sized by number of roles) | No |
+| `assistant.js` | The on-page assistant; answers only from `roles.js` and `profile.js` | Rarely |
 | `scripts/check-append-only.mjs`, `.github/workflows/check-append-only.yml` | The guard that blocks removing or changing old entries | Never |
 | `vercel.json` | Hosting settings and security headers | Never |
 
@@ -38,13 +41,28 @@ Static IEEE volunteering portfolio. No framework, no build step.
 
 The same steps work for `events`, `flagships`, `awards` and `development`: add an entry at the end of that list.
 
+### New flagship conference (appears on the globe)
+```js
+    { id: "fl-pes-gm-2027", name: "IEEE PES General Meeting 2027", place: "Beijing, China", year: 2027, lat: 39.9042, lng: 116.4074 }
+```
+`lat` and `lng` are the city's coordinates in decimal degrees (search the city name plus "coordinates"). Without them the conference is listed but not shown on the globe.
+
+### New award (appears as a medal)
+```js
+    { id: "aw-short-unique-name", title: "Award name", when: "2027", detail: "One line of context", tone: "gold", roleId: "id-of-a-related-role" }
+```
+`tone` is `"gold"` or `"blue"`. `roleId` is optional and adds a "See the role" link on the back of the medal.
+
+### The assistant
+It reads everything from `roles.js` and `profile.js`, so new entries are picked up automatically. To rename it or change how it refers to you, edit `assistant` in `profile.js`.
+
 ## When a role ends
 
 A role with no `end` shows as current. When it finishes, add `end: "2027-06"` to that entry and update its `period` text (for example `"Jan 2026 – Jun 2027"`). Change nothing else in it. The check allows exactly this and nothing more, so no label is needed. Then open the pull request and merge as usual.
 
 ## Fixing a typo in an existing entry
 
-Edit it in a pull request and add the label **correction** (right sidebar, Labels). The check re-runs and passes. Without the label it fails.
+Adding new fields to an old entry (for example coordinates) is allowed without a label, because nothing that existed changes. Changing a value that was already there needs the label. Edit it in a pull request and add the label **correction** (right sidebar, Labels). The check re-runs and passes. Without the label it fails.
 
 ## Removing an entry (rare)
 

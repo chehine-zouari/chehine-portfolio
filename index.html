@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
   <a class="skip" href="#volunteering">Skip to content</a>
@@ -47,10 +48,14 @@
           <a class="btn" href="#contact">Get in touch</a>
         </p>
       </div>
-      <aside class="now" aria-labelledby="nowTitle">
-        <h2 id="nowTitle" class="now__title">Currently</h2>
-        <ul id="nowList" class="now__list"></ul>
-      </aside>
+      <div class="const" id="constellation">
+        <p id="constTip" class="const__tip" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="nowband wrap" aria-labelledby="nowTitle">
+      <h2 id="nowTitle" class="now__title">Currently</h2>
+      <ul id="nowList" class="now__list"></ul>
     </section>
 
     <section class="stats wrap" aria-label="At a glance">
@@ -95,8 +100,18 @@
       </header>
       <ul id="eventList" class="events"></ul>
 
-      <h3 class="sub">Flagship conferences attended</h3>
-      <div id="flagships" class="grid grid--3"></div>
+      <h3 class="sub" id="flagships-title">Flagship conferences attended</h3>
+      <div class="globe-wrap" id="flagships">
+        <div class="globe">
+          <canvas id="globeCanvas" tabindex="0" role="img" aria-label="Interactive globe with arcs from Tunis to each flagship conference. Drag to rotate, or choose a conference from the list."></canvas>
+          <p class="globe__hint">Drag to rotate · pick a conference</p>
+          <button id="globeSpin" class="globe__spin" type="button" aria-pressed="false">Pause rotation</button>
+        </div>
+        <div class="globe-side">
+          <ol id="flagshipList" class="flaglist"></ol>
+          <div id="flagDetail" class="flagdetail" aria-live="polite"></div>
+        </div>
+      </div>
     </section>
 
     <!-- RECOGNITION -->
@@ -105,10 +120,10 @@
         <p class="section__no">03</p>
         <div>
           <h2>Recognition</h2>
-          <p class="section__sub">Awards and distinctions.</p>
+          <p class="section__sub">Awards and distinctions. Select a medal to turn it over.</p>
         </div>
       </header>
-      <ul id="awardList" class="awards"></ul>
+      <div id="medals" class="medals"></div>
     </section>
 
     <!-- DEVELOPMENT -->
@@ -166,6 +181,10 @@
 
   <script src="roles.js"></script>
   <script src="profile.js"></script>
+  <script src="land.js"></script>
   <script src="app.js"></script>
+  <script src="constellation.js"></script>
+  <script src="globe.js"></script>
+  <script src="assistant.js"></script>
 </body>
 </html>
