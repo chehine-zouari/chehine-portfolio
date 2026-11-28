@@ -7,6 +7,8 @@
   <meta name="description" content="IEEE volunteering portfolio of Mohamed Iyadh Chehine Zouari, IEEE Tunisia Section volunteer: leadership roles across PES, IAS, DEIS, WIE, YP and DataPort, events, awards and flagship conferences.">
   <meta name="theme-color" content="#F6F3EC">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="https://chehine-portfolio.vercel.app/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:title" content="Mohamed Iyadh Chehine Zouari · IEEE Volunteer Portfolio">
   <meta property="og:description" content="Leadership roles, events, awards and flagship conferences across IEEE PES, IAS, DEIS, WIE, YP and DataPort.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2300629B'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' text-anchor='middle' fill='%23fff'%3ECZ%3C/text%3E%3C/svg%3E">
@@ -84,7 +86,7 @@
       <div id="leadership" class="timeline"></div>
 
       <h3 class="sub">Ambassador roles</h3>
-      <div id="ambassador" class="grid grid--2"></div>
+      <div id="ambassador" class="deck" role="region" aria-roledescription="carousel" aria-label="Ambassador roles"></div>
 
       <p id="empty" class="empty" hidden>No roles match this filter.</p>
     </section>
@@ -98,14 +100,23 @@
           <p class="section__sub">IEEE programs, challenges and conferences I have taken part in, and in what capacity.</p>
         </div>
       </header>
-      <ul id="eventList" class="events"></ul>
+      <div class="car" id="eventCar" role="region" aria-roledescription="carousel" aria-label="Programs and conferences">
+        <div class="car__track" id="eventTrack" tabindex="0"></div>
+        <div class="car__bar">
+          <button class="car__btn" id="carPrev" type="button" aria-label="Previous">&#8592;</button>
+          <span class="car__count" id="carCount" aria-live="off"></span>
+          <div class="car__progress" aria-hidden="true"><i id="carFill"></i></div>
+          <button class="car__btn" id="carPlay" type="button" aria-pressed="false" aria-label="Pause autoplay">Pause</button>
+          <button class="car__btn" id="carNext" type="button" aria-label="Next">&#8594;</button>
+        </div>
+      </div>
 
       <h3 class="sub" id="flagships-title">Flagship conferences attended</h3>
       <div class="globe-wrap" id="flagships">
         <div class="globe">
           <canvas id="globeCanvas" tabindex="0" role="img" aria-label="Interactive globe with arcs from Tunis to each flagship conference. Drag to rotate, or choose a conference from the list."></canvas>
-          <p class="globe__hint">Drag to rotate · pick a conference</p>
-          <button id="globeSpin" class="globe__spin" type="button" aria-pressed="false">Pause rotation</button>
+          <p class="globe__hint">Auto tour · drag to explore · pick a conference</p>
+          <button id="globeSpin" class="globe__spin" type="button" aria-pressed="false">Pause tour</button>
         </div>
         <div class="globe-side">
           <ol id="flagshipList" class="flaglist"></ol>
@@ -120,10 +131,14 @@
         <p class="section__no">03</p>
         <div>
           <h2>Recognition</h2>
-          <p class="section__sub">Awards and distinctions. Select a medal to turn it over.</p>
+          <p class="section__sub">Awards and distinctions. Select one for the story behind it.</p>
         </div>
       </header>
-      <div id="medals" class="medals"></div>
+      <div class="shelf">
+        <div id="medals" class="shelf__row"></div>
+        <div class="shelf__board" aria-hidden="true"></div>
+        <div id="awardDetail" class="award" aria-live="polite"></div>
+      </div>
     </section>
 
     <!-- DEVELOPMENT -->
@@ -144,31 +159,34 @@
         <p class="section__no">05</p>
         <div>
           <h2>About</h2>
-          <p class="section__sub">Background and languages.</p>
+          <p class="section__sub">The person behind the roles.</p>
         </div>
       </header>
       <div class="about">
-        <div>
+        <figure class="about__photo">
+          <div class="about__frame"><img id="aboutImg" width="720" height="899" loading="lazy" alt=""></div>
+          <figcaption id="photoCap"></figcaption>
+        </figure>
+        <div class="about__main">
+          <p id="bio" class="about__bio"></p>
+          <div id="focus" class="focus" aria-label="Communities"></div>
           <h3 class="sub sub--tight">Education</h3>
-          <ul id="eduList" class="edu"></ul>
-        </div>
-        <div>
-          <h3 class="sub sub--tight">Languages</h3>
-          <ul id="langList" class="langs"></ul>
+          <ol id="eduList" class="edu"></ol>
         </div>
       </div>
+      <h3 class="sub">Languages</h3>
+      <ul id="langList" class="rings"></ul>
     </section>
 
     <!-- CONTACT -->
-    <section id="contact" class="section wrap contact">
-      <header class="section__head">
+    <section id="contact" class="section wrap">
+      <div class="cta-panel">
         <p class="section__no">06</p>
-        <div>
-          <h2>Contact</h2>
-          <p class="section__sub">Working on something together, or want a reference for a chapter or event? Write to me.</p>
-        </div>
-      </header>
-      <p class="contact__links" id="contactLinks"></p>
+        <h2>Let&rsquo;s work together</h2>
+        <p class="cta-panel__sub">Working on something with IEEE, or want a reference for a chapter or an event? Write to me, or ask the assistant first.</p>
+        <p class="cta-panel__actions" id="contactLinks"></p>
+        <p class="cta-panel__loc" id="contactLoc"></p>
+      </div>
       <noscript><p class="empty">This site needs JavaScript to show its content.</p></noscript>
     </section>
   </main>

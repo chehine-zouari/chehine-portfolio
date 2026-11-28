@@ -15,6 +15,12 @@ const PROFILE = {
     "Recognized for delivering high-impact events and for representing IEEE at flagship conferences, with sustained contributions to regional development, global outreach, and community empowerment."
   ],
 
+  /* About section: photo and short bio (only facts already in the CV). */
+  photo: { src: "img/chehine.jpg", alt: "Portrait of Mohamed Iyadh Chehine Zouari in a grey suit" },
+  bio: "Industrial engineer trained at ENIT in Tunis, with a minor in Data Science for Smart Industry and a 2026 visiting research placement at McMaster University through Mitacs. Alongside my studies I have volunteered with IEEE since 2022, from organising student branch events to chairing a joint chapter and helping lead regional programs.",
+  /* Avatar of the site assistant. */
+  avatar: "img/avatar.jpg",
+
   /* Where the globe's arcs start. */
   home: { city: "Tunis", lat: 36.8065, lng: 10.1815 },
 

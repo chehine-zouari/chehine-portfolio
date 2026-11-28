@@ -50,6 +50,7 @@
   let selected = null, hovered = null;
   let dragging = false, userPaused = false, visible = false, dirty = true;
   let lastInteraction = -1e9, velocity = 0, anim = null, last = performance.now();
+  let selectedAt = 0, pausedUntil = 0, hoverWrap = false, tourIdx = -1, tourTimer = 0;
   let screenPins = [];
 
   const rotate = (x, y, z) => {
@@ -139,14 +140,16 @@
       ctx.strokeStyle = isSel ? "rgba(245,165,36,.95)" : "rgba(120,195,245,.5)";
       ctx.beginPath();
       let pen = false;
-      for (let i = 0; i <= SEG; i++) {
+      const prog = isSel && !reduced ? Math.min(1, Math.max(0.02, (now - selectedAt - 250) / 1200)) : 1;
+      const last_i = Math.round(SEG * prog);
+      for (let i = 0; i <= last_i; i++) {
         const p = toScreen(arcPoint(s, i / SEG));
         const ok = p.d > 0 || p.out;
         if (ok) { pen ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); pen = true; } else pen = false;
       }
       ctx.stroke();
       if (!reduced) {
-        const t = ((now / 2600) + idx * 0.19) % 1, p = toScreen(arcPoint(s, t));
+        const t = (((now / 2600) + idx * 0.19) % 1) * prog, p = toScreen(arcPoint(s, t));
         if (p.d > 0 || p.out) {
           ctx.fillStyle = isSel ? "#ffd27a" : "#cfeaff";
           ctx.beginPath(); ctx.arc(p.x, p.y, isSel ? 2.8 : 2, 0, 7); ctx.fill();
@@ -208,6 +211,7 @@
     }
     view.lng = ((view.lng + 540) % 360) - 180;
 
+    if (selected && !reduced && now - selectedAt < 1700) animating = true;
     if (!reduced || dirty || animating || dragging) { draw(now); dirty = false; }
     requestAnimationFrame(frame);
   };
@@ -224,7 +228,7 @@
     detail.replaceChildren();
     if (!f) {
       const p = document.createElement("p");
-      p.textContent = "Select a conference to fly to it.";
+      p.textContent = "Select a conference to fly to it, or let the globe tour them.";
       detail.append(p);
       return;
     }
@@ -241,8 +245,9 @@
     anim = { from: { ...view }, to: { lng: s.lng, lat: Math.max(-25, Math.min(50, s.lat * 0.8)) }, t0: performance.now(), dur: 1100 };
   };
 
-  const select = (id) => {
-    selected = id === selected ? null : id;
+  const show = (id) => {
+    selected = id; selectedAt = performance.now();
+    if (typeof tourOrder !== "undefined") tourIdx = tourOrder.indexOf(id);
     list.querySelectorAll(".flagbtn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === selected)));
     const f = D.flagships.find((x) => x.id === selected);
     setDetail(f || null);
@@ -250,6 +255,24 @@
     if (s) flyTo(s);
     dirty = true; start();
   };
+  /* Manual choice: show it and leave the visitor in charge for a while. */
+  const select = (id) => { pausedUntil = performance.now() + 9000; if (id !== selected) show(id); };
+
+  /* Automatic tour: visits each conference in turn, pausing whenever the visitor engages. */
+  const tourOrder = sorted.map((f) => f.id);
+  const tourTick = () => {
+    const now = performance.now();
+    if (!visible || document.hidden || userPaused || hoverWrap || dragging || now < pausedUntil || now - lastInteraction < 3000) return;
+    tourIdx = (tourIdx + 1) % tourOrder.length;
+    show(tourOrder[tourIdx]);
+  };
+  if (!reduced && tourOrder.length) {
+    tourTimer = setInterval(tourTick, 4600);
+    new IntersectionObserver((e) => { if (e[0].isIntersecting && selected === null) setTimeout(tourTick, 500); }).observe(canvas);
+    const wrap = canvas.closest(".globe-wrap");
+    wrap.addEventListener("pointerenter", () => { hoverWrap = true; });
+    wrap.addEventListener("pointerleave", () => { hoverWrap = false; lastInteraction = performance.now(); });
+  }
 
   sorted.forEach((f) => {
     const b = document.createElement("button");
@@ -329,7 +352,7 @@
     spin.addEventListener("click", () => {
       userPaused = !userPaused;
       spin.setAttribute("aria-pressed", String(userPaused));
-      spin.textContent = userPaused ? "Resume rotation" : "Pause rotation";
+      spin.textContent = userPaused ? "Resume tour" : "Pause tour";
     });
   }
 
