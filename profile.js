@@ -15,6 +15,25 @@ const PROFILE = {
     "Recognized for delivering high-impact events and for representing IEEE at flagship conferences, with sustained contributions to regional development, global outreach, and community empowerment."
   ],
 
+  /* Where the globe's arcs start. */
+  home: { city: "Tunis", lat: 36.8065, lng: 10.1815 },
+
+  /* Full names shown on the hero constellation and used by the assistant. */
+  unitNames: {
+    PES: "Power & Energy Society",
+    IAS: "Industry Applications Society",
+    IES: "Industrial Electronics Society",
+    WIE: "Women in Engineering",
+    DEIS: "Dielectrics and Electrical Insulation Society",
+    YP: "Young Professionals",
+    R8: "Region 8 (Europe, Middle East and Africa)",
+    DataPort: "IEEE DataPort",
+    Other: "Other IEEE events"
+  },
+
+  /* The site assistant. `shortName` is how it refers to you in answers. */
+  assistant: { name: "Site assistant", shortName: "Chehine" },
+
   /* Email is assembled in the browser so it is not sitting in the page as plain text. */
   email: { user: "chehinezouari.21", domain: "ieee.org" },
   linkedin: "https://www.linkedin.com/in/mohamed-iyadh-chehine-zouari",
@@ -29,7 +48,7 @@ const PROFILE = {
     {
       school: "National Engineering School of Tunis (ENIT), University of Tunis El Manar",
       degree: "Engineering Degree in Industrial Engineering, minor: Data Science for Smart Industry",
-      when: "Sep 2022 – Oct 2026"
+      when: ""
     },
     {
       school: "Faculty of Engineering, McMaster University (Canada)",

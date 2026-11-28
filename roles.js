@@ -9,6 +9,8 @@
   - `start` / `end` use "YYYY-MM" (or just "YYYY" when the month is unknown).
     A role with no `end` is shown as current.
   - `units` drives the filter chips: PES, IAS, IES, WIE, DEIS, YP, R8, DataPort, Other.
+  - A new flagship needs `lat` and `lng` (decimal degrees) to appear on the globe.
+  - Awards: `tone` is "gold" or "blue"; `roleId` (optional) links the medal to a role's id.
 */
 
 const PORTFOLIO = {
@@ -375,20 +377,20 @@ const PORTFOLIO = {
 
   /* Flagship conferences attended */
   flagships: [
-    { id: "fl-r8-syp-2024", name: "IEEE R8 SYP 2024", place: "Grenoble, France", year: 2024 },
-    { id: "fl-ies-syp-2024", name: "IEEE IES SYP 2024", place: "Hyderabad, India", year: 2024 },
-    { id: "fl-ies-syp-2025", name: "IEEE IES SYP 2025", place: "Tunis, Tunisia", year: 2025 },
-    { id: "fl-ias-annual-2025", name: "IEEE IAS Annual Meeting 2025", place: "Taipei, Taiwan", year: 2025 },
-    { id: "fl-pes-gm-2025", name: "IEEE PES General Meeting 2025", place: "Austin, Texas, USA", year: 2025 },
-    { id: "fl-pes-isgt-europe-2026", name: "IEEE PES ISGT Europe 2026", place: "Budapest, Hungary", year: 2026 }
+    { id: "fl-r8-syp-2024", name: "IEEE R8 SYP 2024", place: "Grenoble, France", year: 2024, lat: 45.1885, lng: 5.7245 },
+    { id: "fl-ies-syp-2024", name: "IEEE IES SYP 2024", place: "Hyderabad, India", year: 2024, lat: 17.385, lng: 78.4867 },
+    { id: "fl-ies-syp-2025", name: "IEEE IES SYP 2025", place: "Tunis, Tunisia", year: 2025, lat: 36.8065, lng: 10.1815 },
+    { id: "fl-ias-annual-2025", name: "IEEE IAS Annual Meeting 2025", place: "Taipei, Taiwan", year: 2025, lat: 25.033, lng: 121.5654 },
+    { id: "fl-pes-gm-2025", name: "IEEE PES General Meeting 2025", place: "Austin, Texas, USA", year: 2025, lat: 30.2672, lng: -97.7431 },
+    { id: "fl-pes-isgt-europe-2026", name: "IEEE PES ISGT Europe 2026", place: "Budapest, Hungary", year: 2026, lat: 47.4979, lng: 19.0402 }
   ],
 
   /* Awards and recognition */
   awards: [
-    { id: "aw-ias-cmd-outstanding-member-2025", title: "IEEE IAS CMD Outstanding Member Award", when: "2025", detail: "Outstanding Student Branch Chapter Chair" },
-    { id: "aw-local-student-paper-contest-2024", title: "First Place, IEEE Local Student Paper Contest", when: "2024", detail: "" },
-    { id: "aw-high-performing-sbc-2024", title: "IEEE High Performing Student Branch Chapter Award", when: "2024 mandate", detail: "Earned while chairing the IAS PES ENIT Student Branch Joint Chapter" },
-    { id: "aw-pes-day-2023-best-ambassador", title: "IEEE PES Day 2023 Best Ambassador, Tunisia Section", when: "2023", detail: "Ranked 1st out of 45+ candidates" }
+    { id: "aw-ias-cmd-outstanding-member-2025", title: "IEEE IAS CMD Outstanding Member Award", when: "2025", detail: "Outstanding Student Branch Chapter Chair", tone: "gold", roleId: "2024-ias-pes-jc-chair" },
+    { id: "aw-local-student-paper-contest-2024", title: "First Place, IEEE Local Student Paper Contest", when: "2024", detail: "", tone: "gold" },
+    { id: "aw-high-performing-sbc-2024", title: "IEEE High Performing Student Branch Chapter Award", when: "2024 mandate", detail: "Earned while chairing the IAS PES ENIT Student Branch Joint Chapter", tone: "blue", roleId: "2024-ias-pes-jc-chair" },
+    { id: "aw-pes-day-2023-best-ambassador", title: "IEEE PES Day 2023 Best Ambassador, Tunisia Section", when: "2023", detail: "Ranked 1st out of 45+ candidates", tone: "gold", roleId: "2023-pes-day-ambassador" }
   ],
 
   /* Leadership programs and certifications */
