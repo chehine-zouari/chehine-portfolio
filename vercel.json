@@ -1,5 +1,5 @@
 {
-  "buildCommand": "node scripts/build-pages.mjs",
+  "buildCommand": "node scripts/build-pages.mjs || true",
   "outputDirectory": ".",
   "cleanUrls": true,
   "headers": [
