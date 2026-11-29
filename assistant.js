@@ -285,8 +285,8 @@
     return s;
   };
 
-  const avatarSrc = (typeof PROFILE !== "undefined" && PROFILE.avatar) || "";
-  const face = (cls) => avatarSrc ? h("img", { class: cls, src: avatarSrc, alt: "", width: "56", height: "56", draggable: "false" }) : null;
+  const avatarSrc = (typeof PROFILE !== "undefined" && PROFILE.avatar && (typeof asset === "function" ? asset(PROFILE.avatar) : PROFILE.avatar)) || "";
+  const face = (cls) => { if (!avatarSrc) return null; const im = h("img", { class: cls, src: avatarSrc, alt: "", width: "56", height: "56", draggable: "false" }); im.addEventListener("error", () => { if (typeof INLINE_IMG !== "undefined" && im.src !== INLINE_IMG.avatar) im.src = INLINE_IMG.avatar; }, { once: true }); return im; };
   const fab = h("button", { class: "fab" + (avatarSrc ? " fab--avatar" : ""), type: "button", "aria-haspopup": "dialog", "aria-controls": "askPanel", "aria-expanded": "false", "aria-label": `Ask about ${who}` },
     avatarSrc ? h("span", { class: "fab__face" }, face("fab__img")) : icon(), h("span", { class: "fab__label", text: `Ask about ${who}` }));
   const nudge = h("div", { class: "nudge", role: "status", hidden: true },
