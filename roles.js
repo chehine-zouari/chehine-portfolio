@@ -10,6 +10,7 @@
     A role with no `end` is shown as current.
   - `units` drives the filter chips: PES, IAS, IES, WIE, DEIS, YP, R8, DataPort, Other.
   - A new flagship needs `lat` and `lng` (decimal degrees) to appear on the globe.
+  - Events: optional `year` places an event in that year's chapter of the story view.
   - Awards: `tone` is "gold" or "blue"; `roleId` (optional) links the medal to a role's id;
     `category` is "individual" (personal award), "chapter" (awarded to a chapter or unit you led)
     or "competitive" (contest result or competitive selection).
@@ -352,29 +353,29 @@ const PORTFOLIO = {
 
   /* IEEE programs, challenges and conferences taken part in */
   events: [
-    { id: "ev-ieeextreme-16", name: "IEEEXtreme 16.0", role: "Competitor" },
-    { id: "ev-ieee-day-2022", name: "IEEE Day 2022", role: "Participant" },
-    { id: "ev-ieee-day-2023", name: "IEEE Day 2023", role: "Participant" },
-    { id: "ev-ieee-day-2024", name: "IEEE Day 2024", role: "Organizer" },
-    { id: "ev-pes-day-2023", name: "IEEE PES Day 2023", role: "Participant + ambassador" },
-    { id: "ev-pes-day-2024", name: "IEEE PES Day 2024", role: "Tunisia Representative + ambassador coordinator" },
-    { id: "ev-pes-day-2025", name: "IEEE PES Day 2025", role: "Core Team Board Secretary" },
+    { id: "ev-ieeextreme-16", name: "IEEEXtreme 16.0", role: "Competitor", year: 2022 },
+    { id: "ev-ieee-day-2022", name: "IEEE Day 2022", role: "Participant", year: 2022 },
+    { id: "ev-ieee-day-2023", name: "IEEE Day 2023", role: "Participant", year: 2023 },
+    { id: "ev-ieee-day-2024", name: "IEEE Day 2024", role: "Organizer", year: 2024 },
+    { id: "ev-pes-day-2023", name: "IEEE PES Day 2023", role: "Participant + ambassador", year: 2023 },
+    { id: "ev-pes-day-2024", name: "IEEE PES Day 2024", role: "Tunisia Representative + ambassador coordinator", year: 2024 },
+    { id: "ev-pes-day-2025", name: "IEEE PES Day 2025", role: "Core Team Board Secretary", year: 2025 },
     { id: "ev-tsyp-10", name: "IEEE TSYP 10", role: "Competitor" },
     { id: "ev-tsyp-11", name: "IEEE TSYP 11", role: "Competitor" },
     { id: "ev-tsyp-12", name: "IEEE TSYP 12", role: "Competitor" },
     { id: "ev-tsyp-13", name: "IEEE TSYP 13", role: "Young Professional" },
     { id: "ev-iastam-3", name: "IEEE IASTAM 3.0", role: "Participant" },
-    { id: "ev-iastam-4", name: "IEEE IASTAM 4.0", role: "Participant + ambassador" },
+    { id: "ev-iastam-4", name: "IEEE IASTAM 4.0", role: "Participant + ambassador", year: 2024 },
     { id: "ev-pestgm-3", name: "IEEE PESTGM 3.0", role: "Participant" },
-    { id: "ev-pestgm-4", name: "IEEE PESTGM 4.0", role: "Participant + ambassador" },
+    { id: "ev-pestgm-4", name: "IEEE PESTGM 4.0", role: "Participant + ambassador", year: 2023 },
     { id: "ev-pestgm-5", name: "IEEE PESTGM 5.0", role: "Participant + competitor + PES Day Tunisia Representative" },
-    { id: "ev-pestgm-6", name: "IEEE PESTGM 6.0", role: "Congress chair" },
+    { id: "ev-pestgm-6", name: "IEEE PESTGM 6.0", role: "Congress chair", year: 2025 },
     { id: "ev-wieact-4", name: "IEEE WIEACT 4.0", role: "Participant" },
     { id: "ev-wieact-5", name: "IEEE WIEACT 5.0", role: "Speaker" },
-    { id: "ev-yesist12-2024", name: "IEEE YESIST12 2024", role: "Participant + ambassador" },
-    { id: "ev-wie-day-2023", name: "IEEE WIE Day 2023", role: "Participant" },
-    { id: "ev-wie-day-2024", name: "IEEE WIE Day 2024", role: "Participant" },
-    { id: "ev-icaige-2024", name: "IEEE ICAIGE 2024", role: "Participant + competitor" }
+    { id: "ev-yesist12-2024", name: "IEEE YESIST12 2024", role: "Participant + ambassador", year: 2024 },
+    { id: "ev-wie-day-2023", name: "IEEE WIE Day 2023", role: "Participant", year: 2023 },
+    { id: "ev-wie-day-2024", name: "IEEE WIE Day 2024", role: "Participant", year: 2024 },
+    { id: "ev-icaige-2024", name: "IEEE ICAIGE 2024", role: "Participant + competitor", year: 2024 }
   ],
 
   /* Flagship conferences attended */
@@ -392,6 +393,7 @@ const PORTFOLIO = {
     { id: "aw-ias-cmd-outstanding-member-2025", title: "IEEE IAS CMD Outstanding Member Award", when: "2025", detail: "Outstanding Student Branch Chapter Chair", tone: "gold", category: "individual", roleId: "2024-ias-pes-jc-chair" },
     { id: "aw-local-student-paper-contest-2024", title: "First Place, IEEE Local Student Paper Contest", when: "2024", detail: "", tone: "gold", category: "competitive" },
     { id: "aw-high-performing-sbc-2024", title: "IEEE PES High Performing Student Branch Chapter (HPSBCP) Award", when: "2024 mandate", detail: "Earned by the chapter while I chaired the IAS PES ENIT Student Branch Joint Chapter", tone: "blue", category: "chapter", roleId: "2024-ias-pes-jc-chair" },
+    { id: "aw-high-performing-sbc-2025", title: "IEEE PES High Performing Student Branch Chapter (HPSBCP) Award", when: "2025", detail: "Received again by the chapter in 2025", tone: "blue", category: "chapter" },
     { id: "aw-pes-day-2023-best-ambassador", title: "IEEE PES Day 2023 Best Ambassador, Tunisia Section", when: "2023", detail: "Ranked 1st out of 45+ candidates", tone: "gold", category: "competitive", roleId: "2023-pes-day-ambassador" }
   ],
 
