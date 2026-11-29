@@ -3,12 +3,17 @@
   only protects the lists in roles.js).
 */
 
+/* Files such as img/chehine.jpg are resolved from this script, so they also load on chapter pages like /2025/. */
+const SITE_BASE = (document.currentScript && document.currentScript.src) || location.href;
+const asset = (p) => (!p || /^(https?:|data:|\/)/.test(p) ? p : new URL(p, SITE_BASE).href);
+
 const PROFILE = {
   name: "Mohamed Iyadh Chehine Zouari",
   firstLine: "Mohamed Iyadh",
   lastLine: "Chehine Zouari",
   tagline: "IEEE Tunisia Section Volunteer",
   volunteeringSince: 2022,
+  siteUrl: "https://chehine-portfolio.vercel.app",
 
   summary: [
     "Globally active IEEE volunteer since 2022, leading large-scale programs, coordinating regional and international initiatives, and mentoring executive teams across IEEE PES, IAS, DEIS, WIE, YP, and DataPort communities.",
@@ -56,12 +61,12 @@ const PROFILE = {
     {
       school: "National Engineering School of Tunis (ENIT), University of Tunis El Manar",
       degree: "Master's Degree in Industrial Engineering, Next Production Revolution (NEPREV), M2",
-      when: "Expected Dec 2026"
+      when: ""
     },
     {
       school: "National Engineering School of Tunis (ENIT), University of Tunis El Manar",
       degree: "Engineering Degree in Industrial Engineering, minor: Data Science for Smart Industry",
-      when: ""
+      when: "Sep 2022 – Oct 2026"
     },
     {
       school: "Faculty of Engineering, McMaster University (Canada)",

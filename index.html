@@ -24,12 +24,18 @@
 
   <header class="top">
     <a class="mark" href="#cover" aria-label="Back to the cover"><span class="mark__cz">CZ</span><span class="mark__name" id="markName"></span></a>
+    <button type="button" class="tocbtn" id="tocBtn" aria-expanded="false" aria-controls="drawer"><span class="tocbtn__ico" aria-hidden="true"><i></i><i></i><i></i></span>Contents</button>
     <div class="modes" role="group" aria-label="View">
       <button type="button" id="modeStory" aria-pressed="true">Story</button>
       <button type="button" id="modeIndex" aria-pressed="false">Index</button>
     </div>
   </header>
-  <nav class="rail" id="rail" aria-label="Chapters"></nav>
+  <nav class="pager" id="pager" aria-label="Chapter navigation"><button type="button" id="pgPrev" aria-label="Previous chapter">&#8249;</button><button type="button" id="pgNow" class="pager__now" aria-label="Open contents"></button><button type="button" id="pgNext" aria-label="Next chapter">&#8250;</button></nav>
+  <div class="drawer__scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-label="Contents" aria-hidden="true" inert>
+    <div class="drawer__head"><h2>Contents</h2><button type="button" id="drawerX" aria-label="Close contents">&#10005;</button></div>
+    <div class="drawer__body" id="drawerBody"></div>
+  </aside>
 
   <main id="top">
     <div id="storyView">
@@ -47,14 +53,6 @@
           </div>
           <dl class="meta" id="stats"></dl>
         </div>
-        <p class="cover__scroll" aria-hidden="true">Scroll</p>
-      </section>
-
-      <!-- CONTENTS -->
-      <section class="toc wrap" id="contents" aria-labelledby="tocTitle">
-        <h2 id="tocTitle">Contents</h2>
-        <p class="toc__sub">Every chapter is a year. Open one, and the globe follows the story.</p>
-        <ol id="tocList" class="toc__list"></ol>
       </section>
 
       <!-- CHAPTERS -->
@@ -70,7 +68,7 @@
 
       <!-- EVENTS -->
       <section id="events" class="sec wrap" aria-labelledby="evTitle">
-        <header class="sec__head"><p class="sec__no">Appendix A</p><h2 id="evTitle">Programs &amp; conferences</h2><p class="sec__sub">Everything I have taken part in, and in what capacity.</p></header>
+        <header class="sec__head"><p class="sec__no">Across the years</p><h2 id="evTitle">Programs &amp; conferences</h2><p class="sec__sub">Everything I have taken part in, and in what capacity.</p></header>
         <div class="car" id="eventCar" role="region" aria-roledescription="carousel" aria-label="Programs and conferences">
           <div class="car__track" id="eventTrack" tabindex="0"></div>
           <div class="car__bar">
@@ -85,7 +83,7 @@
 
       <!-- RECOGNITION -->
       <section id="recognition" class="sec wrap" aria-labelledby="recTitle">
-        <header class="sec__head"><p class="sec__no">Appendix B</p><h2 id="recTitle">Recognition</h2><p class="sec__sub">Awards and special recognitions. Select one for its story.</p></header>
+        <header class="sec__head"><p class="sec__no">On the shelf</p><h2 id="recTitle">Recognition</h2><p class="sec__sub">Awards and special recognitions. Select one for its story.</p></header>
         <div class="shelf">
           <div id="medals" class="shelf__row"></div>
           <div class="shelf__board" aria-hidden="true"></div>
@@ -95,13 +93,13 @@
 
       <!-- DEVELOPMENT -->
       <section id="development" class="sec wrap" aria-labelledby="devTitle">
-        <header class="sec__head"><p class="sec__no">Appendix C</p><h2 id="devTitle">Leadership development</h2><p class="sec__sub">Programs and courses behind the volunteering.</p></header>
-        <div id="devList" class="devgrid"></div>
+        <header class="sec__head"><p class="sec__no">Always learning</p><h2 id="devTitle">Leadership development</h2><p class="sec__sub">Programs and courses behind the volunteering.</p></header>
+        <ol id="devList" class="ledger"></ol>
       </section>
 
       <!-- ENDORSEMENTS (hidden until there is something to show) -->
       <section id="endorsements" class="sec wrap" aria-labelledby="endTitle" hidden>
-        <header class="sec__head"><p class="sec__no">Appendix D</p><h2 id="endTitle">In their words</h2><p class="sec__sub">Words from IEEE leaders I have worked with.</p></header>
+        <header class="sec__head"><p class="sec__no">Kind words</p><h2 id="endTitle">In their words</h2><p class="sec__sub">Words from IEEE leaders I have worked with.</p></header>
         <div id="endList" class="quotes"></div>
       </section>
 
@@ -158,7 +156,7 @@
 
   <footer class="foot">
     <div class="wrap foot__in">
-      <p>Personal website of <span id="footName"></span>. It is not an official IEEE website, and the views and content here are my own. IEEE and the names of its societies and programs are the property of IEEE.</p>
+      <p id="footLine"></p><p id="footQuote" class="foot__quote" hidden></p>
     </div>
   </footer>
 
@@ -174,6 +172,8 @@
   <script src="story.js"></script>
   <script src="land.js"></script>
   <script src="globe.js"></script>
+  <script src="flags.js"></script>
+  <script src="img-inline.js"></script>
   <script src="book.js"></script>
   <script src="assistant.js"></script>
 </body>

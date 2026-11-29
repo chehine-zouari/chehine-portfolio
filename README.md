@@ -105,3 +105,14 @@ Add the label **removal** to the pull request. Without it the check always fails
 - Society badges on role cards use simple monogram badges by default. To use official logos, save them in `img/logos/` and list them in `unitLogos` in `profile.js`.
 - Each award has a `category`: `"individual"`, `"chapter"` or `"competitive"`.
 - The HPSBCP award title was corrected. That is an edit to an old entry, so its pull request needs the `correction` label.
+
+
+## Latest additions
+
+- **Contents** is a drawer (button in the top bar) plus a small chapter pager at the bottom left, so it scales to many years. **Index** is the searchable list of every role.
+- `flags.js`: hand-drawn flags per country. A new flagship in a new country shows a grey code until you add its flag there.
+- `img-inline.js`: backup copy of the portrait and avatar, used only if `img/` fails to load.
+- `story.js` → `footerQuote: { text, by }` fills the footer line.
+- `scripts/build-pages.mjs` runs on Vercel (`vercel.json`) and generates `/YYYY/` chapter pages, `sitemap.xml`, `robots.txt`. Those are not committed (`.gitignore`).
+- `tools/add-entry.html` is a private helper (open it from your computer). `.vercelignore` keeps it off the public site.
+- Editing the wording or role link of an existing award needs the `correction` label on the PR.

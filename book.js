@@ -65,13 +65,16 @@
   $("markName").textContent = P.name;
   $("nameFirst").textContent = P.firstLine; $("nameLast").textContent = P.lastLine;
   $("coverSub").textContent = S.cover;
-  $("footName").textContent = P.name;
-  [$("tourImg"), $("tourFace")].forEach((i) => { if (P.avatar) i.src = P.avatar; });
+  $("footLine").textContent = `© ${NOW_YEAR} ${P.name}`;
+  if (S.footerQuote && S.footerQuote.text) { const q = $("footQuote"); q.hidden = false; q.textContent = `“${S.footerQuote.text}”` + (S.footerQuote.by ? ` — ${S.footerQuote.by}` : ""); }
+  /* If an image file cannot be loaded (for example the img/ folder was not uploaded), fall back to the embedded copy. */
+  const withFallback = (img, key) => { img.addEventListener("error", () => { if ((typeof INLINE_IMG !== "undefined") && INLINE_IMG[key] && img.src !== INLINE_IMG[key]) img.src = INLINE_IMG[key]; }, { once: true }); };
+  [$("tourImg"), $("tourFace")].forEach((i) => { withFallback(i, "avatar"); if (P.avatar) i.src = asset(P.avatar); });
   [
     [P.volunteeringSince, "Since", false],
     [D.roles.length, "IEEE roles", true],
     [D.flagships.length, "Flagship conferences", true],
-    [D.awards.length, "Awards & recognitions", true]
+    [D.awards.length, "Awards", true]
   ].forEach(([v, label, anim]) => {
     const dd = h("dd", { text: String(v) });
     $("stats").append(h("div", null, h("dt", { text: label }), dd));
@@ -80,7 +83,7 @@
 
   /* ---------- Society badges ---------- */
   const badge = (u) => {
-    const src = P.unitLogos && P.unitLogos[u];
+    const src = P.unitLogos && P.unitLogos[u] && asset(P.unitLogos[u]);
     return h("span", { class: "ubadge", "data-unit": u, title: (P.unitNames && P.unitNames[u]) || u },
       src ? h("img", { src, alt: "", loading: "lazy" }) : h("span", { class: "ubadge__txt", text: u === "DataPort" ? "DP" : u === "Other" ? "·" : u }));
   };
@@ -109,20 +112,76 @@
   Object.keys(S.chapters).forEach((y) => yearSet.add(Number(y)));
   const years = [...yearSet].filter(Boolean).sort((a, b) => a - b);
 
-  /* ---------- Contents + rail ---------- */
-  years.forEach((y) => {
-    const c = S.chapters[y] || {};
-    $("tocList").append(reveal(h("li", null, h("a", { href: `#${y}` }, h("em", { text: c.label || "Chapter" }), h("b", { text: String(y) }), h("span", { text: c.title || "" }))), 0.05));
-  });
-  const railLinks = [h("a", { href: "#cover", "data-target": "cover", "aria-label": "Cover" }, h("i"), h("span", { text: "Cover" }))];
-  years.forEach((y) => railLinks.push(h("a", { href: `#${y}`, "data-target": `y${y}`, "aria-label": `Chapter ${y}` }, h("i"), h("span", { text: String(y) }))));
-  railLinks.push(h("a", { href: "#next", "data-target": "next", "aria-label": "Next chapter" }, h("i"), h("span", { text: "Next" })));
-  $("rail").append(...railLinks);
+  /* ---------- Contents drawer + chapter pager ---------- */
+  const drawer = $("drawer"), scrim = $("scrim"), tocBtn = $("tocBtn");
+  const decadeOf = (y) => Math.floor(y / 5) * 5;
+  const closeDrawer = (refocus = true) => {
+    drawer.classList.remove("open"); drawer.setAttribute("aria-hidden", "true"); drawer.inert = true; scrim.hidden = true;
+    tocBtn.setAttribute("aria-expanded", "false"); document.body.classList.remove("drawer-open"); if (refocus) tocBtn.focus();
+  };
+  const openDrawer = () => {
+    drawer.inert = false; drawer.setAttribute("aria-hidden", "false"); drawer.classList.add("open"); scrim.hidden = false;
+    tocBtn.setAttribute("aria-expanded", "true"); document.body.classList.add("drawer-open");
+    const cur = drawer.querySelector('[aria-current="true"]') || drawer.querySelector("a"); if (cur) cur.focus({ preventScroll: true });
+  };
+  const goTo = (hash) => {
+    closeDrawer(false);
+    if ($("indexView").hidden === false) setMode("story");
+    const id = hash.replace(/^#/, "");
+    const node = /^\d{4}$/.test(id) ? $(`y${id}`) : $(id);
+    if (node) { node.scrollIntoView(scrollOpts()); history.replaceState(null, "", `#${id}`); }
+  };
+  (() => {
+    const body = $("drawerBody");
+    const link = (href, label, extra) => { const a = h("a", { href, "data-go": href }, label, extra || null); a.addEventListener("click", (e) => { e.preventDefault(); goTo(href); }); return a; };
+    const latest = years[years.length - 1];
+    body.append(h("p", { class: "drawer__lat" }, link(`#${latest}`, h("span", null, "Jump to the latest chapter"), h("b", { text: String(latest) }))));
+    body.append(h("p", { class: "drawer__h", text: "Chapters" }));
+    const groups = new Map();
+    years.forEach((y) => { const g = decadeOf(y); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(y); });
+    const many = years.length > 8;
+    groups.forEach((ys, g) => {
+      const row = h("ol", { class: "drawer__years" }, ys.map((y) => h("li", null, link(`#${y}`, h("b", { text: String(y) }), h("span", { text: (S.chapters[y] || {}).title || "" })))));
+      body.append(many ? h("div", { class: "drawer__grp" }, h("p", { class: "drawer__g", text: `${g}–${g + 4}` }), row) : row);
+    });
+    body.append(h("p", { class: "drawer__h", text: "Sections" }));
+    const secs = [["#cover", "Cover"], ["#events", "Programs & conferences"], ["#recognition", "Recognition"], ["#development", "Leadership development"], ["#endorsements", "In their words"], ["#about", "About me"], ["#next", "Next chapter & contact"]];
+    body.append(h("ul", { class: "drawer__secs" }, secs.filter(([id]) => { const n = $(id.slice(1)); return n && !n.hidden; }).map(([id, t]) => h("li", null, link(id, t)))));
+    body.append(h("p", { class: "drawer__h", text: "Looking for one role?" }));
+    const ixl = h("button", { type: "button", class: "drawer__ix", text: "Open the searchable Index →" });
+    ixl.addEventListener("click", () => { closeDrawer(false); setMode("index"); scrollTo({ top: 0, behavior: "auto" }); });
+    body.append(ixl);
+  })();
+  tocBtn.addEventListener("click", () => (drawer.classList.contains("open") ? closeDrawer() : openDrawer()));
+  $("drawerX").addEventListener("click", () => closeDrawer());
+  scrim.addEventListener("click", () => closeDrawer());
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && drawer.classList.contains("open")) closeDrawer(); });
+  const paintDrawer = (cur) => drawer.querySelectorAll("[data-go]").forEach((a) => a.setAttribute("aria-current", String(a.dataset.go === cur)));
 
   /* ---------- Chapters ---------- */
   const CAT = { individual: "Award", chapter: "Special recognition · Chapter", competitive: "Special recognition · Contest" };
   const chapterEls = [];
   const flagsOf = (y) => D.flagships.filter((f) => f.year === y);
+  const countryOf = (f) => f.place.split(",").pop().trim();
+  const flagSvg = (country) => {
+    const src = typeof FLAGS !== "undefined" && FLAGS[country]; const box = h("span", { class: "gift__flag", role: "img", "aria-label": `Flag of ${country}` });
+    if (src) { const t = document.createElement("template"); t.innerHTML = src; box.append(t.content); } else box.append(h("span", { class: "gift__noflag", text: country.slice(0, 2).toUpperCase() }));
+    return box;
+  };
+  /* A "chocolate box": closed, it shows only the city; when the cursor swipes over it (or on tap, or with the keyboard) the lids open. */
+  function giftBox(f) {
+    const country = countryOf(f), city = f.place.split(",")[0];
+    const go = h("button", { class: "gift__go", type: "button", text: "Show on globe" });
+    go.addEventListener("click", (e) => { e.stopPropagation(); window.dispatchEvent(new CustomEvent("globe:select", { detail: f.id })); });
+    const box = h("div", { class: "gift", "data-flag": f.id, tabindex: "0", role: "group", "aria-label": `${f.name}, ${f.place}, ${f.year}` },
+      h("div", { class: "gift__in" }, flagSvg(country), h("b", { class: "gift__name", text: f.name.replace(/^IEEE /, "") }), h("span", { class: "gift__place", text: f.place }), h("span", { class: "gift__meta", text: `${f.year} · Attended` }), go),
+      h("div", { class: "gift__lid gift__lid--l", "aria-hidden": "true" }), h("div", { class: "gift__lid gift__lid--r", "aria-hidden": "true" }),
+      h("div", { class: "gift__tag", "aria-hidden": "true" }, h("small", { text: `Flagship · ${f.year}` }), h("b", { text: city })));
+    /* Touch screens have no hover: a tap toggles the box. */
+    box.addEventListener("click", () => { if (!finePointer) box.classList.toggle("is-open"); });
+    box.addEventListener("keydown", (e) => { if (e.target === box && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); box.classList.toggle("is-open"); } });
+    return box;
+  }
 
   years.forEach((y) => {
     const c = S.chapters[y] || {};
@@ -149,16 +208,13 @@
       h("h3", { text: c.title ? `${y}: ${c.title}` : String(y) }),
       c.lede ? h("p", { class: "chap__lede", text: c.lede }) : null);
 
+    const nums = [[lead.length + amb.length, "roles"], [evs.length, "events"], [flags.length, "flagship conferences"], [awards.length, "awards"]].filter(([n]) => n > 0);
+    el.append(h("dl", { class: "yn", "aria-label": `${y} in numbers` }, nums.map(([n, l]) => h("div", null, h("dd", { text: String(n) }), h("dt", { text: l })))));
     if (lead.length) { el.append(h("h4", { class: "chap__h", text: "Roles" }), h("div", { class: "rcs" }, lead.map((r) => reveal(roleCard(r))))); }
     if (amb.length) { el.append(h("h4", { class: "chap__h", text: "Ambassador roles" }), h("div", { class: "rcs" }, amb.map((r) => reveal(roleCard(r))))); }
 
     if (flags.length) {
-      const stamps = h("div", { class: "stamps" }, flags.map((f) => {
-        const b = h("button", { class: "stamp", type: "button", "data-flag": f.id, "aria-label": `Show ${f.place} on the globe` },
-          h("small", { text: `Flagship · ${f.year}` }), h("b", { text: f.place.split(",")[0] }), h("span", { text: f.name.replace(/^IEEE /, "") }));
-        b.addEventListener("click", () => window.dispatchEvent(new CustomEvent("globe:select", { detail: f.id })));
-        return b;
-      }));
+      const stamps = h("div", { class: "gifts" }, flags.map((f) => giftBox(f)));
       el.append(h("h4", { class: "chap__h", text: "Flagship conferences" }), stamps);
     }
     if (awards.length) {
@@ -184,7 +240,7 @@
       el.append(h("h4", { class: "chap__h", text: "Photos" }),
         h("div", { class: "photos" }, photos.map((p) => {
           if (p.placeholder || !p.src) return h("div", { class: "photo photo--ph", text: "photo" });
-          const b = h("button", { class: "photo", type: "button", "aria-label": `Open photo: ${p.caption || ""}` }, h("img", { src: p.src, alt: p.caption || "", loading: "lazy" }));
+          const b = h("button", { class: "photo", type: "button", "aria-label": `Open photo: ${p.caption || ""}` }, h("img", { src: asset(p.src), alt: p.caption || "", loading: "lazy" }));
           b.addEventListener("click", () => openLightbox(p));
           return b;
         })));
@@ -205,14 +261,14 @@
   const showFlag = (f) => {
     if (chapGlobe) chapGlobe.focus(f.lat - 4, f.lng);
     cap.replaceChildren(h("b", { text: String(f.year) }), ` · ${f.place} · ${f.name}`);
-    document.querySelectorAll(".stamp").forEach((s) => s.classList.toggle("on", s.dataset.flag === f.id));
+    document.querySelectorAll(".gift").forEach((s) => s.classList.toggle("on", s.dataset.flag === f.id));
   };
   const setActive = (y) => {
     if (y === activeYear) return;
     activeYear = y; clearInterval(cycleTimer); cycle = 0;
     const flags = flagsOf(y);
     if (chapGlobe) chapGlobe.setState({ upTo: y, hl: flags.map((f) => f.id) });
-    document.querySelectorAll(".stamp").forEach((s) => s.classList.remove("on"));
+    document.querySelectorAll(".gift").forEach((s) => s.classList.remove("on"));
     if (!flags.length) {
       if (chapGlobe) chapGlobe.focus(PROFILE.home.lat - 5, PROFILE.home.lng);
       cap.replaceChildren(h("b", { text: String(y) }), ` · Home base: ${PROFILE.home.city}`);
@@ -228,8 +284,9 @@
     setActive(f.year); pinnedUntil = performance.now() + 9000; showFlag(f);
   });
 
-  /* Which chapter is in the middle of the screen? Also drives the rail. */
-  const railA = [...$("rail").querySelectorAll("a")];
+  /* Which chapter is in the middle of the screen? Also drives the pager and the drawer. */
+  const pgNow = $("pgNow");
+  const stopsList = () => [$("cover"), ...chapterEls, $("next")];
   let ticking = false;
   const onScroll = () => {
     ticking = false;
@@ -237,13 +294,19 @@
     let cur = "cover";
     const targets = [$("cover"), ...chapterEls, $("next")];
     for (const t of targets) { if (t.getBoundingClientRect().top <= mid) cur = t.id; }
-    railA.forEach((a) => a.setAttribute("aria-current", String(a.dataset.target === cur)));
+    const curChap = chapterEls.find((e) => e.id === cur);
+    pgNow.textContent = curChap ? curChap.dataset.year : cur === "next" ? "Next" : "Cover";
+    $("pager").classList.toggle("is-cover", cur === "cover");
+    paintDrawer(curChap ? `#${curChap.dataset.year}` : `#${cur}`);
     const c = chapterEls.find((e) => e.id === cur);
     if (c) setActive(Number(c.dataset.year));
     else if (cur === "cover" && chapGlobe) setActive(years[0]);
   };
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener("resize", onScroll);
+  pgNow.addEventListener("click", openDrawer);
+  const pgHop = (d) => { const st = stopsList(); let c = 0; st.forEach((t, i) => { if (t.getBoundingClientRect().top <= innerHeight * 0.42 + 4) c = i; }); st[Math.max(0, Math.min(st.length - 1, c + d))].scrollIntoView(scrollOpts()); };
+  $("pgPrev").addEventListener("click", () => pgHop(-1)); $("pgNext").addEventListener("click", () => pgHop(1));
   onScroll();
   if (!activeYear) setActive(years[0]);
 
@@ -257,39 +320,44 @@
     const cards = evs.map(({ e, t }, k) => h("article", { class: `evc evc--${t.toLowerCase()}`, "aria-label": `${k + 1} of ${n}` },
       h("div", { class: "evc__top" }, h("span", { class: "evc__type", text: t }), h("span", { class: "evc__no", text: e.year ? String(e.year) : String(k + 1).padStart(2, "0") })),
       h("h3", { class: "evc__name", text: e.name }), h("p", { class: "evc__role", text: e.role })));
-    track.append(...cards);
-    let idx = 0, playing = !reduced, hovering = false, inView = false, holdUntil = 0, raf = 0;
+    /* Three copies of the cards make the loop endless: we always sit in the middle copy and jump back invisibly. */
+    const all = [...cards, ...cards.map((c) => { const k = c.cloneNode(true); k.setAttribute("aria-hidden", "true"); return k; }), ...cards.map((c) => { const k = c.cloneNode(true); k.setAttribute("aria-hidden", "true"); return k; })];
+    track.append(...all);
+    let idx = n, playing = true, hovering = false, inView = false, holdUntil = 0, raf = 0, settleT = 0;
     const count = $("carCount"), fill = $("carFill"), play = $("carPlay");
-    const centre = (i, behavior) => { const c = cards[i]; track.scrollTo({ left: c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2, behavior: reduced ? "auto" : behavior }); };
+    const centre = (i, behavior) => { const c = all[i]; track.scrollTo({ left: c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2, behavior }); };
     const paint = () => {
       raf = 0;
       const mid = track.scrollLeft + track.clientWidth / 2;
       let best = 0, bd = 1e9;
-      cards.forEach((c, i) => {
+      all.forEach((c, i) => {
         const d = c.offsetLeft + c.offsetWidth / 2 - mid, a = Math.abs(d);
         if (a < bd) { bd = a; best = i; }
         const k = Math.min(1, a / (track.clientWidth * 0.5));
         c.style.setProperty("--s", (1 - 0.1 * k).toFixed(3)); c.style.setProperty("--o", (1 - 0.5 * k).toFixed(3)); c.style.setProperty("--r", `${(Math.sign(d) * -12 * k).toFixed(1)}deg`);
       });
       idx = best;
-      count.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
-      fill.style.width = `${((idx + 1) / n) * 100}%`;
+      count.textContent = `${String((idx % n) + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
+      fill.style.width = `${(((idx % n) + 1) / n) * 100}%`;
     };
-    track.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
-    const hold = (ms = 6000) => { holdUntil = performance.now() + ms; };
-    const go = (i) => { hold(); centre((i + n) % n, "smooth"); };
+    const recentre = () => { if (idx < n || idx >= 2 * n) { idx = (idx % n) + n; centre(idx, "auto"); paint(); } };
+    track.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(paint); clearTimeout(settleT); settleT = setTimeout(recentre, 160); }, { passive: true });
+    const hold = (ms = 5000) => { holdUntil = performance.now() + ms; };
+    const go = (i) => { hold(); centre(i, "smooth"); };
     $("carPrev").addEventListener("click", () => go(idx - 1));
     $("carNext").addEventListener("click", () => go(idx + 1));
     track.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { e.preventDefault(); go(idx + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(idx - 1); } });
     ["pointerdown", "wheel", "touchstart"].forEach((ev) => track.addEventListener(ev, () => hold(), { passive: true }));
-    car.addEventListener("pointerenter", () => { hovering = true; }); car.addEventListener("pointerleave", () => { hovering = false; });
-    play.hidden = reduced; play.textContent = playing ? "Pause" : "Play";
+    /* The carousel pauses only while the cursor is on it. */
+    track.addEventListener("pointerenter", () => { hovering = true; }); track.addEventListener("pointerleave", () => { hovering = false; hold(900); });
+    play.textContent = "Pause";
     play.addEventListener("click", () => { playing = !playing; play.textContent = playing ? "Pause" : "Play"; play.setAttribute("aria-pressed", String(!playing)); play.setAttribute("aria-label", playing ? "Pause autoplay" : "Start autoplay"); });
     new IntersectionObserver((es) => { inView = es[0].isIntersecting; }).observe(car);
+    window.__carStep = () => idx; /* used by the automated tests */
     setInterval(() => {
-      if (!playing || hovering || !inView || document.hidden || performance.now() < holdUntil || car.contains(document.activeElement)) return;
-      if (idx + 1 >= n) centre(0, "auto"); else centre(idx + 1, "smooth");
-    }, 3200);
+      if (!playing || hovering || !inView || document.hidden || performance.now() < holdUntil || track.matches(":focus-visible")) return;
+      centre(idx + 1, "smooth");
+    }, 2800);
     const settle = () => { centre(idx, "auto"); paint(); };
     addEventListener("resize", settle); requestAnimationFrame(settle); addEventListener("load", settle);
   })();
@@ -311,7 +379,7 @@
         a.roleId ? h("a", { class: "award__link", href: `#${a.roleId}`, text: "See the role →" }) : null);
       box.classList.remove("is-in"); void box.offsetWidth; box.classList.add("is-in");
     };
-    const list = D.awards.map((a, i) => ({ a, i })).sort((x, y) => ((ORDER.indexOf(x.a.category) + 1) || 9) - ((ORDER.indexOf(y.a.category) + 1) || 9) || x.i - y.i).map((x) => x.a);
+    const list = D.awards.map((a, i) => ({ a, i })).sort((x, y) => awardYear(x.a) - awardYear(y.a) || ((ORDER.indexOf(x.a.category) + 1) || 9) - ((ORDER.indexOf(y.a.category) + 1) || 9) || x.i - y.i).map((x) => x.a);
     list.forEach((a, i) => {
       const btn = h("button", { class: `trophy trophy--${a.tone || "blue"}`, type: "button", "aria-pressed": "false" },
         h("span", { class: "trophy__ribbon", "aria-hidden": "true" }),
@@ -324,10 +392,17 @@
   })();
 
   /* ---------- Development ---------- */
-  D.development.forEach((d, i) => $("devList").append(reveal(h("div", { class: "dev" },
-    h("div", { class: "dev__status", text: d.status }), h("div", { class: "dev__name", text: d.name }), h("div", { class: "dev__provider", text: d.provider }),
-    h("div", { class: "tags" }, d.topics.map((t) => h("span", { class: "tag", text: t }))),
-    d.links.length ? h("div", { class: "rc__links" }, d.links.map((l) => h("a", { href: l.url, target: "_blank", rel: "noopener noreferrer", text: `${l.label} ↗` }))) : null), (i % 2) * 0.07)));
+  D.development.forEach((d, i) => {
+    const ongoing = /ongoing|current/i.test(d.status);
+    $("devList").append(reveal(h("li", { class: "led" + (ongoing ? " led--on" : "") },
+      h("span", { class: "led__dot", "aria-hidden": "true" }),
+      h("div", { class: "led__main" },
+        h("p", { class: "led__status", text: d.status }),
+        h("h3", { class: "led__name", text: d.name }),
+        h("p", { class: "led__provider", text: d.provider }),
+        h("p", { class: "led__topics", text: d.topics.join("  ·  ") }),
+        d.links.length ? h("div", { class: "rc__links" }, d.links.map((l) => h("a", { href: l.url, target: "_blank", rel: "noopener noreferrer", text: `${l.label} ↗` }))) : null)), 0.04 * (i % 4)));
+  });
 
   /* ---------- Endorsements (hidden until there is something real, or ?placeholders) ---------- */
   const quotes = S.endorsements.filter((q) => !q.placeholder || SHOW_PH);
@@ -338,7 +413,11 @@
   }
 
   /* ---------- About ---------- */
-  if (P.photo) { $("aboutImg").src = P.photo.src; $("aboutImg").alt = P.photo.alt; }
+  if (P.photo) {
+    const im = $("aboutImg"); im.alt = P.photo.alt; withFallback(im, "photo");
+    im.addEventListener("error", () => { if (!(typeof INLINE_IMG !== "undefined") || im.src === INLINE_IMG.photo) $("about").querySelector(".about__frame").classList.add("is-mono"); });
+    im.src = asset(P.photo.src);
+  }
   $("photoCap").textContent = `${P.location} · IEEE volunteer since ${P.volunteeringSince}`;
   $("bio").textContent = P.bio || "";
   const UNIT_ORDER = ["PES", "IAS", "IES", "WIE", "DEIS", "YP", "R8", "DataPort", "Other"];
@@ -373,9 +452,9 @@
     }
     copyBtn.textContent = ok ? "Copied ✓" : mail; setTimeout(() => { copyBtn.textContent = "Copy email"; }, 2000);
   });
-  const askBtn = h("button", { class: "btn btn--ask", type: "button" }, P.avatar ? h("img", { src: P.avatar, alt: "", width: "26", height: "26" }) : null, "Ask the assistant");
+  const askBtn = h("button", { class: "btn btn--ask", type: "button" }, P.avatar ? h("img", { src: asset(P.avatar), alt: "", width: "26", height: "26" }) : null, "Ask the assistant");
   askBtn.addEventListener("click", () => window.dispatchEvent(new CustomEvent("assistant:open")));
-  $("contactLinks").append(copyBtn, h("a", { class: "btn", href: `mailto:${mail}`, text: "Send an email" }), h("a", { class: "btn", href: P.linkedin, target: "_blank", rel: "noopener noreferrer", text: "LinkedIn ↗" }), askBtn);
+  $("contactLinks").append(copyBtn, h("a", { class: "btn", href: P.linkedin, target: "_blank", rel: "noopener noreferrer", text: "LinkedIn ↗" }), askBtn);
   $("contactLoc").textContent = P.location;
   document.querySelectorAll(".sec__head, .about, .shelf, .car, .cta-panel, .toc__sub").forEach((n) => reveal(n));
 
@@ -438,6 +517,9 @@
   };
   addEventListener("hashchange", openFromHash);
   openFromHash();
+  /* A chapter page such as /2025/ opens on its own chapter. */
+  const pageYear = document.documentElement.dataset.chapter;
+  if (pageYear && !location.hash) requestAnimationFrame(() => { const c = $(`y${pageYear}`); if (c) c.scrollIntoView({ block: "start", behavior: "auto" }); });
 
   /* Arrow keys move between chapters (left and right), except inside inputs, the carousel and the chat. */
   const stops = () => [$("cover"), ...chapterEls, $("next")];

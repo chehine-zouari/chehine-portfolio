@@ -15,6 +15,9 @@
 const STORY = {
   cover: "Leading, mentoring and connecting people across IEEE, one chapter at a time.",
 
+  /* Footer line. Fill in text (and optionally by) to show it above the copyright line; leave text empty to hide it. */
+  footerQuote: { text: "", by: "" },
+
   chapters: {
     2022: { label: "Prologue", title: "Where it started", lede: "My first steps into the IEEE community: IEEE Day, IEEEXtreme, and the first taste of what volunteering could become." },
     2023: { label: "Chapter 1", title: "First mandates", lede: "My first positions inside the ENIT student branch chapters, and my first time representing the Tunisia Section as an ambassador." },
