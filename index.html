@@ -3,196 +3,157 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mohamed Iyadh Chehine Zouari · IEEE Volunteer Portfolio</title>
-  <meta name="description" content="IEEE volunteering portfolio of Mohamed Iyadh Chehine Zouari, IEEE Tunisia Section volunteer: leadership roles across PES, IAS, DEIS, WIE, YP and DataPort, events, awards and flagship conferences.">
-  <meta name="theme-color" content="#F6F3EC">
+  <title>Mohamed Iyadh Chehine Zouari · The Book of My IEEE Journey</title>
+  <meta name="description" content="The IEEE journey of Mohamed Iyadh Chehine Zouari, IEEE Tunisia Section volunteer: leadership roles across PES, IAS, DEIS, WIE, YP and DataPort, events, awards and flagship conferences, told year by year.">
+  <meta name="theme-color" content="#050b18">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://chehine-portfolio.vercel.app/img/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta property="og:title" content="Mohamed Iyadh Chehine Zouari · IEEE Volunteer Portfolio">
-  <meta property="og:description" content="Leadership roles, events, awards and flagship conferences across IEEE PES, IAS, DEIS, WIE, YP and DataPort.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2300629B'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' text-anchor='middle' fill='%23fff'%3ECZ%3C/text%3E%3C/svg%3E">
+  <meta property="og:title" content="Mohamed Iyadh Chehine Zouari · The Book of My IEEE Journey">
+  <meta property="og:description" content="Leading, mentoring and connecting people across IEEE, one chapter at a time.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300629B'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' font-weight='700' text-anchor='middle' fill='%23fff'%3ECZ%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="book.css">
+  <link rel="stylesheet" href="assistant.css">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
-  <a class="skip" href="#volunteering">Skip to content</a>
+  <a class="skip" href="#chapters">Skip to the story</a>
 
-  <header class="bar">
-    <div class="wrap bar__in">
-      <a class="mark" href="#top" aria-label="Back to top">
-        <span class="mark__cz">CZ</span>
-        <span class="mark__name" id="markName"></span>
-      </a>
-      <nav class="nav" aria-label="Sections">
-        <a href="#volunteering">Volunteering</a>
-        <a href="#events">Events</a>
-        <a href="#recognition">Recognition</a>
-        <a href="#development">Development</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-      </nav>
+  <header class="top">
+    <a class="mark" href="#cover" aria-label="Back to the cover"><span class="mark__cz">CZ</span><span class="mark__name" id="markName"></span></a>
+    <div class="modes" role="group" aria-label="View">
+      <button type="button" id="modeStory" aria-pressed="true">Story</button>
+      <button type="button" id="modeIndex" aria-pressed="false">Index</button>
     </div>
   </header>
+  <nav class="rail" id="rail" aria-label="Chapters"></nav>
 
   <main id="top">
-    <noscript><section class="wrap"><h1>Mohamed Iyadh Chehine Zouari</h1><p>IEEE Tunisia Section volunteer since 2022, with leadership roles across IEEE PES, IAS, DEIS, WIE, Young Professionals and DataPort. Please enable JavaScript to browse the full list of roles, events and awards.</p></section></noscript>
-    <!-- HERO -->
-    <section class="hero wrap">
-      <div class="hero__text">
-        <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span id="tagline"></span></p>
-        <h1 class="name"><span id="nameFirst"></span> <span id="nameLast" class="name__last"></span></h1>
-        <div id="summary" class="lede"></div>
-        <p class="cta">
-          <a class="btn btn--solid" href="#volunteering">Explore the roles</a>
-          <a class="btn" href="#contact">Get in touch</a>
-        </p>
-      </div>
-      <div class="const" id="constellation">
-        <p id="constTip" class="const__tip" aria-live="polite"></p>
-      </div>
-    </section>
+    <div id="storyView">
 
-    <section class="nowband wrap" aria-labelledby="nowTitle">
-      <h2 id="nowTitle" class="now__title">Currently</h2>
-      <ul id="nowList" class="now__list"></ul>
-    </section>
-
-    <section class="stats wrap" aria-label="At a glance">
-      <dl id="stats" class="stats__grid"></dl>
-    </section>
-
-    <!-- VOLUNTEERING -->
-    <section id="volunteering" class="section wrap">
-      <header class="section__head">
-        <p class="section__no">01</p>
-        <div>
-          <h2>Volunteering</h2>
-          <p class="section__sub">Every IEEE role, newest first. Open a role for what I did and what came out of it.</p>
+      <!-- COVER -->
+      <section class="cover" id="cover" aria-label="Cover">
+        <canvas id="coverGlobe" aria-hidden="true"></canvas>
+        <div class="cover__txt">
+          <p class="kick">The book of my IEEE journey</p>
+          <h1 class="name"><span id="nameFirst"></span><span id="nameLast"></span></h1>
+          <p class="cover__sub" id="coverSub"></p>
+          <div class="cover__cta">
+            <a class="btn btn--gold" href="#chapters" id="openBook">Open the book</a>
+            <button class="btn" type="button" id="tourBtn"><img id="tourImg" alt="" width="26" height="26"> Take the 60-second tour</button>
+          </div>
+          <dl class="meta" id="stats"></dl>
         </div>
-      </header>
+        <p class="cover__scroll" aria-hidden="true">Scroll</p>
+      </section>
 
-      <div class="controls">
-        <div class="filters">
-          <div id="yearChips" class="chips chips--year" role="group" aria-label="Filter by year"></div>
+      <!-- CONTENTS -->
+      <section class="toc wrap" id="contents" aria-labelledby="tocTitle">
+        <h2 id="tocTitle">Contents</h2>
+        <p class="toc__sub">Every chapter is a year. Open one, and the globe follows the story.</p>
+        <ol id="tocList" class="toc__list"></ol>
+      </section>
+
+      <!-- CHAPTERS -->
+      <section class="chapters" id="chapters" aria-label="Chapters">
+        <div class="chapters__globe" aria-hidden="false">
+          <div class="stick">
+            <canvas id="chapGlobe" role="img" aria-label="Globe showing the flagship conferences of the current chapter. Drag to rotate."></canvas>
+            <p class="stick__cap" id="chapCap" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="chapters__list" id="chapterList"></div>
+      </section>
+
+      <!-- EVENTS -->
+      <section id="events" class="sec wrap" aria-labelledby="evTitle">
+        <header class="sec__head"><p class="sec__no">Appendix A</p><h2 id="evTitle">Programs &amp; conferences</h2><p class="sec__sub">Everything I have taken part in, and in what capacity.</p></header>
+        <div class="car" id="eventCar" role="region" aria-roledescription="carousel" aria-label="Programs and conferences">
+          <div class="car__track" id="eventTrack" tabindex="0"></div>
+          <div class="car__bar">
+            <button class="car__btn" id="carPrev" type="button" aria-label="Previous">&#8592;</button>
+            <span class="car__count" id="carCount" aria-live="off"></span>
+            <div class="car__progress" aria-hidden="true"><i id="carFill"></i></div>
+            <button class="car__btn" id="carPlay" type="button" aria-pressed="false" aria-label="Pause autoplay">Pause</button>
+            <button class="car__btn" id="carNext" type="button" aria-label="Next">&#8594;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECOGNITION -->
+      <section id="recognition" class="sec wrap" aria-labelledby="recTitle">
+        <header class="sec__head"><p class="sec__no">Appendix B</p><h2 id="recTitle">Recognition</h2><p class="sec__sub">Awards and special recognitions. Select one for its story.</p></header>
+        <div class="shelf">
+          <div id="medals" class="shelf__row"></div>
+          <div class="shelf__board" aria-hidden="true"></div>
+          <div id="awardDetail" class="award" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- DEVELOPMENT -->
+      <section id="development" class="sec wrap" aria-labelledby="devTitle">
+        <header class="sec__head"><p class="sec__no">Appendix C</p><h2 id="devTitle">Leadership development</h2><p class="sec__sub">Programs and courses behind the volunteering.</p></header>
+        <div id="devList" class="devgrid"></div>
+      </section>
+
+      <!-- ENDORSEMENTS (hidden until there is something to show) -->
+      <section id="endorsements" class="sec wrap" aria-labelledby="endTitle" hidden>
+        <header class="sec__head"><p class="sec__no">Appendix D</p><h2 id="endTitle">In their words</h2><p class="sec__sub">Words from IEEE leaders I have worked with.</p></header>
+        <div id="endList" class="quotes"></div>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="about" class="sec wrap" aria-labelledby="aboutTitle">
+        <header class="sec__head"><p class="sec__no">About the author</p><h2 id="aboutTitle">The person behind the roles</h2></header>
+        <div class="about">
+          <figure class="about__photo">
+            <div class="about__frame"><img id="aboutImg" width="720" height="899" loading="lazy" alt=""></div>
+            <figcaption id="photoCap"></figcaption>
+          </figure>
+          <div class="about__main">
+            <p id="bio" class="about__bio"></p>
+            <div id="focus" class="focus" aria-label="Communities"></div>
+            <h3 class="sub">Education</h3>
+            <ol id="eduList" class="edu"></ol>
+          </div>
+        </div>
+        <h3 class="sub">Languages</h3>
+        <ul id="langList" class="rings"></ul>
+      </section>
+
+      <!-- NEXT CHAPTER + CONTACT -->
+      <section id="next" class="next wrap" aria-labelledby="nextTitle">
+        <p class="sec__no">Next chapter</p>
+        <h2 id="nextTitle">To be continued&hellip;</h2>
+        <p class="next__sub">These roles are still being written.</p>
+        <ul id="nowList" class="now"></ul>
+        <div class="cta-panel" id="contact">
+          <h3>Let&rsquo;s write the next page together</h3>
+          <p>Working on something with IEEE, or want a reference for a chapter or an event? Write to me, or ask the assistant first.</p>
+          <p class="cta-panel__actions" id="contactLinks"></p>
+          <p class="cta-panel__loc" id="contactLoc"></p>
+        </div>
+        <noscript><p class="empty">This site needs JavaScript to show its roles, events and awards. Mohamed Iyadh Chehine Zouari has been an IEEE Tunisia Section volunteer since 2022, with leadership roles across IEEE PES, IAS, DEIS, WIE, Young Professionals and DataPort. <a href="https://www.linkedin.com/in/mohamed-iyadh-chehine-zouari">LinkedIn</a></p></noscript>
+      </section>
+    </div>
+
+    <!-- INDEX (searchable directory of every role) -->
+    <div id="indexView" class="index wrap" hidden>
+      <section id="volunteering" aria-labelledby="ixTitle">
+        <header class="sec__head"><p class="sec__no">Index</p><h2 id="ixTitle">Every role, searchable</h2><p class="sec__sub">Filter by year or IEEE unit, or search by title, organisation or keyword.</p></header>
+        <div class="ix__controls">
+          <label class="ix__search"><span class="sr">Search roles</span><input id="ixSearch" type="search" placeholder="Search roles, e.g. chair, PES Day, WIE…" autocomplete="off"></label>
+          <div id="yearChips" class="chips" role="group" aria-label="Filter by year"></div>
           <div id="chips" class="chips" role="group" aria-label="Filter by unit"></div>
+          <div class="ix__row"><span id="count" class="count" aria-live="polite"></span><button id="toggleAll" class="link" type="button">Expand all</button></div>
         </div>
-        <div class="controls__right">
-          <span id="count" class="count" aria-live="polite"></span>
-          <button id="toggleAll" class="link" type="button">Expand all</button>
-        </div>
-      </div>
-
-      <h3 class="sub">Leadership roles</h3>
-      <div id="leadership" class="timeline"></div>
-
-      <h3 class="sub">Ambassador roles</h3>
-      <div id="ambassador" class="deck" role="region" aria-roledescription="carousel" aria-label="Ambassador roles"></div>
-
-      <p id="empty" class="empty" hidden>No roles match this filter.</p>
-    </section>
-
-    <!-- EVENTS -->
-    <section id="events" class="section wrap">
-      <header class="section__head">
-        <p class="section__no">02</p>
-        <div>
-          <h2>Programs &amp; conferences</h2>
-          <p class="section__sub">IEEE programs, challenges and conferences I have taken part in, and in what capacity.</p>
-        </div>
-      </header>
-      <div class="car" id="eventCar" role="region" aria-roledescription="carousel" aria-label="Programs and conferences">
-        <div class="car__track" id="eventTrack" tabindex="0"></div>
-        <div class="car__bar">
-          <button class="car__btn" id="carPrev" type="button" aria-label="Previous">&#8592;</button>
-          <span class="car__count" id="carCount" aria-live="off"></span>
-          <div class="car__progress" aria-hidden="true"><i id="carFill"></i></div>
-          <button class="car__btn" id="carPlay" type="button" aria-pressed="false" aria-label="Pause autoplay">Pause</button>
-          <button class="car__btn" id="carNext" type="button" aria-label="Next">&#8594;</button>
-        </div>
-      </div>
-
-      <h3 class="sub" id="flagships-title">Flagship conferences attended</h3>
-      <div class="globe-wrap" id="flagships">
-        <div class="globe">
-          <canvas id="globeCanvas" tabindex="0" role="img" aria-label="Interactive globe with arcs from Tunis to each flagship conference. Drag to rotate, or choose a conference from the list."></canvas>
-          <p class="globe__hint">Auto tour · drag to explore · pick a conference</p>
-          <button id="globeSpin" class="globe__spin" type="button" aria-pressed="false">Pause tour</button>
-        </div>
-        <div class="globe-side">
-          <ol id="flagshipList" class="flaglist"></ol>
-          <div id="flagDetail" class="flagdetail" aria-live="polite"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- RECOGNITION -->
-    <section id="recognition" class="section wrap">
-      <header class="section__head">
-        <p class="section__no">03</p>
-        <div>
-          <h2>Recognition</h2>
-          <p class="section__sub">Awards and distinctions. Select one for the story behind it.</p>
-        </div>
-      </header>
-      <div class="shelf">
-        <div id="medals" class="shelf__row"></div>
-        <div class="shelf__board" aria-hidden="true"></div>
-        <div id="awardDetail" class="award" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <!-- DEVELOPMENT -->
-    <section id="development" class="section wrap">
-      <header class="section__head">
-        <p class="section__no">04</p>
-        <div>
-          <h2>Leadership development</h2>
-          <p class="section__sub">Programs and courses behind the volunteering.</p>
-        </div>
-      </header>
-      <div id="devList" class="grid grid--2"></div>
-    </section>
-
-    <!-- ABOUT -->
-    <section id="about" class="section wrap">
-      <header class="section__head">
-        <p class="section__no">05</p>
-        <div>
-          <h2>About</h2>
-          <p class="section__sub">The person behind the roles.</p>
-        </div>
-      </header>
-      <div class="about">
-        <figure class="about__photo">
-          <div class="about__frame"><img id="aboutImg" width="720" height="899" loading="lazy" alt=""></div>
-          <figcaption id="photoCap"></figcaption>
-        </figure>
-        <div class="about__main">
-          <p id="bio" class="about__bio"></p>
-          <div id="focus" class="focus" aria-label="Communities"></div>
-          <h3 class="sub sub--tight">Education</h3>
-          <ol id="eduList" class="edu"></ol>
-        </div>
-      </div>
-      <h3 class="sub">Languages</h3>
-      <ul id="langList" class="rings"></ul>
-    </section>
-
-    <!-- CONTACT -->
-    <section id="contact" class="section wrap">
-      <div class="cta-panel">
-        <p class="section__no">06</p>
-        <h2>Let&rsquo;s work together</h2>
-        <p class="cta-panel__sub">Working on something with IEEE, or want a reference for a chapter or an event? Write to me, or ask the assistant first.</p>
-        <p class="cta-panel__actions" id="contactLinks"></p>
-        <p class="cta-panel__loc" id="contactLoc"></p>
-      </div>
-      <noscript><p class="empty">This site needs JavaScript to show its roles, events and awards. Contact: <a href="https://www.linkedin.com/in/mohamed-iyadh-chehine-zouari">LinkedIn</a>.</p></noscript>
-    </section>
+        <div id="ixList" class="ix__list"></div>
+        <p id="empty" class="empty" hidden>No roles match.</p>
+      </section>
+    </div>
   </main>
 
   <footer class="foot">
@@ -201,12 +162,19 @@
     </div>
   </footer>
 
+  <div class="tour" id="tour" hidden role="dialog" aria-label="Guided tour">
+    <img id="tourFace" alt="" width="44" height="44">
+    <div class="tour__body"><p id="tourText"></p><div class="tour__bar"><i id="tourFill"></i></div></div>
+    <div class="tour__btns"><button type="button" id="tourPrev" aria-label="Previous stop">←</button><button type="button" id="tourNext" aria-label="Next stop">→</button><button type="button" id="tourStop" aria-label="End the tour">✕</button></div>
+  </div>
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-label="Photo"><button type="button" class="lightbox__x" aria-label="Close">✕</button><figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure></div>
+
   <script src="roles.js"></script>
   <script src="profile.js"></script>
+  <script src="story.js"></script>
   <script src="land.js"></script>
-  <script src="app.js"></script>
-  <script src="constellation.js"></script>
   <script src="globe.js"></script>
+  <script src="book.js"></script>
   <script src="assistant.js"></script>
 </body>
 </html>

@@ -5,13 +5,25 @@ Static IEEE volunteering portfolio. No framework, no build step.
 | File | What it is | Edit it? |
 |---|---|---|
 | `roles.js` | All roles, events, flagships, awards, courses | Add entries only (protected) |
-| `profile.js` | Name, summary, education, languages, contact | Freely |
-| `index.html`, `style.css`, `app.js` | The page itself | Rarely |
-| `globe.js`, `land.js` | The flagship-conference globe (`land.js` is generated map data) | No |
-| `constellation.js` | The hero graphic (units sized by number of roles) | No |
-| `assistant.js` | The on-page assistant; answers only from `roles.js` and `profile.js` | Rarely |
+| `profile.js` | Name, bio, education, languages, contact, society logos | Freely |
+| `story.js` | The words of the book: cover sentence, chapter titles and stories, guided-tour lines, initiatives, endorsements, photos | Freely |
+| `index.html`, `book.css`, `book.js` | The page itself (story view and searchable index) | Rarely |
+| `globe.js`, `land.js` | The globe (`land.js` is generated map data) | No |
+| `assistant.js`, `assistant.css` | The on-page assistant; answers only from the site's own data | Rarely |
+| `img/` | `chehine.jpg` (About), `avatar.jpg` (assistant), `og.jpg` (link preview), optional `img/photos/` and `img/logos/` | Add files |
 | `scripts/check-append-only.mjs`, `.github/workflows/check-append-only.yml` | The guard that blocks removing or changing old entries | Never |
 | `vercel.json` | Hosting settings and security headers | Never |
+
+## How the book is built
+
+- Each year that has a role, an event, a flagship conference or an award becomes a **chapter** automatically. A new year appears by itself once you add an entry dated in it.
+- Add a short title and story for the new year in `story.js` under `chapters` (and a line for the tour under `tour`). Without them the chapter still shows, just with no story text.
+- Events appear in a chapter when they have a `year` in `roles.js`. Events without a year only appear in the Programs & conferences carousel.
+- Flagship conferences appear as stamps and drive the globe.
+- **Photos:** save the image in `img/photos/`, then add `{ id: "p-1", year: 2025, src: "img/photos/name.jpg", caption: "..." }` to `photos` in `story.js`.
+- **Endorsements:** add `{ id: "q-1", quote: "...", name: "...", title: "...", year: 2025 }` to `endorsements` in `story.js`, only with the person's permission. The section stays hidden while the list is empty.
+- **Initiatives:** fill in `initiatives` in `story.js`. Items marked `placeholder: true` are hidden from visitors. Add `?placeholders` to the address to preview them.
+- Each chapter has a link such as `https://chehine-portfolio.vercel.app/#2025`. The link preview on LinkedIn is the same for the whole site (`img/og.jpg`).
 
 ## Adding a new role (every time)
 
@@ -41,17 +53,17 @@ Static IEEE volunteering portfolio. No framework, no build step.
 
 The same steps work for `events`, `flagships`, `awards` and `development`: add an entry at the end of that list.
 
-### New flagship conference (appears on the globe)
+### New flagship conference (appears on the globe and as a stamp)
 ```js
     { id: "fl-pes-gm-2027", name: "IEEE PES General Meeting 2027", place: "Beijing, China", year: 2027, lat: 39.9042, lng: 116.4074 }
 ```
 `lat` and `lng` are the city's coordinates in decimal degrees (search the city name plus "coordinates"). Without them the conference is listed but not shown on the globe.
 
-### New award (appears as a medal)
+### New award (appears on the shelf and in its year's chapter)
 ```js
-    { id: "aw-short-unique-name", title: "Award name", when: "2027", detail: "One line of context", tone: "gold", roleId: "id-of-a-related-role" }
+    { id: "aw-short-unique-name", title: "Award name", when: "2027", detail: "One line of context", tone: "gold", category: "individual", roleId: "id-of-a-related-role" }
 ```
-`tone` is `"gold"` or `"blue"`. `roleId` is optional and adds a "See the role" link on the back of the medal.
+`tone` is `"gold"` or `"blue"`. `category` is `"individual"` (shown as an Award), `"chapter"` or `"competitive"` (both shown as Special recognition). `roleId` is optional and adds a "See the role" link.
 
 ### The assistant
 It reads everything from `roles.js` and `profile.js`, so new entries are picked up automatically. To rename it or change how it refers to you, edit `assistant` in `profile.js`.
