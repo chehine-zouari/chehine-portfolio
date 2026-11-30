@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="book.css">
-  <link rel="stylesheet" href="assistant.css">
+  <link rel="stylesheet" href="/book.css">
+  <link rel="stylesheet" href="/assistant.css">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
@@ -94,7 +94,7 @@
       <!-- DEVELOPMENT -->
       <section id="development" class="sec wrap" aria-labelledby="devTitle">
         <header class="sec__head"><p class="sec__no">Always learning</p><h2 id="devTitle">Leadership development</h2><p class="sec__sub">Programs and courses behind the volunteering.</p></header>
-        <ol id="devList" class="ledger"></ol>
+        <div id="devList" class="road"></div>
       </section>
 
       <!-- ENDORSEMENTS (hidden until there is something to show) -->
@@ -116,6 +116,7 @@
             <div id="focus" class="focus" aria-label="Communities"></div>
             <h3 class="sub">Education</h3>
             <ol id="eduList" class="edu"></ol>
+            <div id="researchBlock" hidden><h3 class="sub" id="researchTitle"></h3><ol id="researchList" class="edu"></ol></div>
           </div>
         </div>
         <h3 class="sub">Languages</h3>
@@ -167,14 +168,14 @@
   </div>
   <div class="lightbox" id="lightbox" hidden role="dialog" aria-label="Photo"><button type="button" class="lightbox__x" aria-label="Close">✕</button><figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure></div>
 
-  <script src="roles.js"></script>
-  <script src="profile.js"></script>
-  <script src="story.js"></script>
-  <script src="land.js"></script>
-  <script src="globe.js"></script>
-  <script src="flags.js"></script>
-  <script src="img-inline.js"></script>
-  <script src="book.js"></script>
-  <script src="assistant.js"></script>
+  <script src="/roles.js"></script>
+  <script src="/profile.js"></script>
+  <script src="/story.js"></script>
+  <script src="/land.js"></script>
+  <script src="/globe.js"></script>
+  <script src="/flags.js"></script>
+  <script src="/img-inline.js"></script>
+  <script src="/book.js"></script>
+  <script src="/assistant.js"></script>
 </body>
 </html>

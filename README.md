@@ -116,3 +116,10 @@ Add the label **removal** to the pull request. Without it the check always fails
 - `scripts/build-pages.mjs` runs on Vercel (`vercel.json`) and generates `/YYYY/` chapter pages, `sitemap.xml`, `robots.txt`. Those are not committed (`.gitignore`).
 - `tools/add-entry.html` is a private helper (open it from your computer). `.vercelignore` keeps it off the public site.
 - Editing the wording or role link of an existing award needs the `correction` label on the PR.
+
+## Home page and chapter pages
+
+- The home page shows only the newest chapter (the latest year in your data). Every year also has its own page: `/2024/`. The "Contents" drawer links to all of them, so nothing to maintain by hand.
+- Chapter pages are served by a rewrite in `vercel.json`; `scripts/build-pages.mjs` only adds per-year titles, sitemap and robots.
+- `index.html` now uses absolute paths (`/book.css`), so open the site through a web server or Vercel, not by double-clicking the file.
+- `now: false` on a role hides it from the "Next chapter" list. `research` in `profile.js` fills the "Research experience" block under Education.

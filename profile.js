@@ -61,7 +61,7 @@ const PROFILE = {
     {
       school: "National Engineering School of Tunis (ENIT), University of Tunis El Manar",
       degree: "Master's Degree in Industrial Engineering, Next Production Revolution (NEPREV), M2",
-      when: ""
+      when: "Sep 2025 – Present"
     },
     {
       school: "National Engineering School of Tunis (ENIT), University of Tunis El Manar",
@@ -69,14 +69,19 @@ const PROFILE = {
       when: "Sep 2022 – Oct 2026"
     },
     {
-      school: "Faculty of Engineering, McMaster University (Canada)",
-      degree: "Undergraduate Visiting Researcher Student, MITACS GRI 2026",
-      when: "May – Jul 2026"
-    },
-    {
       school: "Preparatory Institute for Engineering Studies of Nabeul (IPEIN), University of Carthage",
       degree: "Pre-engineering: Physics and Chemistry preparatory cycle",
       when: "Sep 2020 – Jun 2022"
+    }
+  ],
+
+  /* Shown under Education in the About section. Add new placements at the top. */
+  researchTitle: "Research experience",
+  research: [
+    {
+      school: "Faculty of Engineering, McMaster University (Canada)",
+      degree: "Undergraduate Visiting Researcher Student, MITACS GRI 2026",
+      when: "May – Jul 2026"
     }
   ],
 

@@ -206,6 +206,7 @@ const PORTFOLIO = {
     /* ---------- 2026 ---------- */
     {
       id: "2026-r8-wie-pes-chapter-liaison",
+      now: false, /* hidden from the "Next chapter" list only; the role stays in the book */
       kind: "leadership",
       title: "WIE PES Chapter Liaison Officer",
       org: "IEEE Region 8",
@@ -391,9 +392,9 @@ const PORTFOLIO = {
   /* Awards and recognition */
   awards: [
     { id: "aw-ias-cmd-outstanding-member-2025", title: "IEEE IAS CMD Outstanding Member Award", when: "2025", detail: "Outstanding Student Branch Chapter Chair", tone: "gold", category: "individual", roleId: "2024-ias-pes-jc-chair" },
-    { id: "aw-local-student-paper-contest-2024", title: "First Place, IEEE Local Student Paper Contest", when: "2024", detail: "", tone: "gold", category: "competitive" },
-    { id: "aw-high-performing-sbc-2024", title: "IEEE PES High Performing Student Branch Chapter (HPSBCP) Award", when: "2024 mandate", detail: "Earned by the chapter while I chaired the IAS PES ENIT Student Branch Joint Chapter for the activities held in 2024 in my capacity as vice chair of IEEE PES ENIT Student Branch Chapter", tone: "blue", category: "chapter", roleId: "2023-pes-sbc-vice-chair" },
-    { id: "aw-high-performing-sbc-2025", title: "IEEE PES High Performing Student Branch Chapter (HPSBCP) Award", when: "2025", detail: "Earned by the chapter while I mentored the IAS IES PES ENIT Student Branch Joint Chapter for the activities held in 2025 in my capacity as chair of IEEE IAS PES ENIT Student Branch Joint Chapter", roleId: "2024-ias-pes-jc-chair", tone: "blue", category: "chapter" },
+    { id: "aw-local-student-paper-contest-2024", title: "First Place, IEEE Local Student Paper Contest", when: "2024", detail: "Awarded to my paper “Integrating Smart Technology and Predictive Analytics: A Comprehensive Framework for Enhanced Energy Management and Sustainable Practice” in the Local Student Paper Contest 2024.", tone: "gold", category: "competitive" },
+    { id: "aw-high-performing-sbc-2024", title: "IEEE PES High Performing Student Branch Chapter (HPSBCP) Award", when: "2024 mandate", detail: "Earned by the chapter while I chaired the IEEE IAS PES ENIT Student Branch Joint Chapter for the activities held in 2024 in my capacity as vice chair of IEEE PES ENIT Student Branch Chapter", tone: "blue", category: "chapter", roleId: "2023-pes-sbc-vice-chair" },
+    { id: "aw-high-performing-sbc-2025", title: "IEEE PES High Performing Student Branch Chapter (HPSBCP) Award", when: "2025", detail: "Earned by the chapter while I mentored the IEEE IAS IES PES ENIT Student Branch Joint Chapter for the activities held in 2025 in my capacity as chair of IEEE IAS PES ENIT Student Branch Joint Chapter", roleId: "2024-ias-pes-jc-chair", tone: "blue", category: "chapter" },
     { id: "aw-pes-day-2023-best-ambassador", title: "IEEE PES Day 2023 Best Ambassador, Tunisia Section", when: "2023", detail: "Ranked 1st out of 45+ candidates", tone: "gold", category: "competitive", roleId: "2023-pes-day-ambassador" }
   ],
 
