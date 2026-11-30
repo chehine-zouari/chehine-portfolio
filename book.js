@@ -111,6 +111,18 @@
   D.awards.forEach((a) => yearSet.add(awardYear(a)));
   Object.keys(S.chapters).forEach((y) => yearSet.add(Number(y)));
   const years = [...yearSet].filter(Boolean).sort((a, b) => a - b);
+  /* The home page shows only the newest chapter; /2024/ shows that year's chapter on its own page. */
+  const pageYearRaw = document.documentElement.dataset.chapter || (location.pathname.match(/^\/(20\d\d)\/?$/) || [])[1];
+  const pageYear = pageYearRaw && years.includes(Number(pageYearRaw)) ? Number(pageYearRaw) : null;
+  const isYearPage = pageYear !== null;
+  const shownYear = isYearPage ? pageYear : years[years.length - 1];
+  const yearIdx = years.indexOf(shownYear);
+  if (isYearPage) {
+    document.body.classList.add("is-year");
+    ["cover", "events", "recognition", "development", "endorsements", "about", "next"].forEach((id) => { const n = document.getElementById(id); if (n) n.hidden = true; });
+    const c0 = S.chapters[shownYear] || {};
+    document.title = `${shownYear}${c0.title ? `: ${c0.title}` : ""} · ${P.name}`;
+  }
 
   /* ---------- Contents drawer + chapter pager ---------- */
   const drawer = $("drawer"), scrim = $("scrim"), tocBtn = $("tocBtn");
@@ -124,32 +136,32 @@
     tocBtn.setAttribute("aria-expanded", "true"); document.body.classList.add("drawer-open");
     const cur = drawer.querySelector('[aria-current="true"]') || drawer.querySelector("a"); if (cur) cur.focus({ preventScroll: true });
   };
-  const goTo = (hash) => {
+  const goTo = (href) => {
     closeDrawer(false);
+    if (!href.startsWith("#")) { location.href = href; return; }
     if ($("indexView").hidden === false) setMode("story");
-    const id = hash.replace(/^#/, "");
-    const node = /^\d{4}$/.test(id) ? $(`y${id}`) : $(id);
-    if (node) { node.scrollIntoView(scrollOpts()); history.replaceState(null, "", `#${id}`); }
+    const id = href.slice(1), node = $(id);
+    if (node && !node.hidden) { node.scrollIntoView(scrollOpts()); history.replaceState(null, "", href); }
   };
   (() => {
     const body = $("drawerBody");
     const link = (href, label, extra) => { const a = h("a", { href, "data-go": href }, label, extra || null); a.addEventListener("click", (e) => { e.preventDefault(); goTo(href); }); return a; };
     const latest = years[years.length - 1];
-    body.append(h("p", { class: "drawer__lat" }, link(`#${latest}`, h("span", null, "Jump to the latest chapter"), h("b", { text: String(latest) }))));
+    body.append(h("p", { class: "drawer__lat" }, link(`/${latest}/`, h("span", null, "Latest chapter"), h("b", { text: String(latest) }))));
     body.append(h("p", { class: "drawer__h", text: "Chapters" }));
     const groups = new Map();
     years.forEach((y) => { const g = decadeOf(y); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(y); });
     const many = years.length > 8;
     groups.forEach((ys, g) => {
-      const row = h("ol", { class: "drawer__years" }, ys.map((y) => h("li", null, link(`#${y}`, h("b", { text: String(y) }), h("span", { text: (S.chapters[y] || {}).title || "" })))));
+      const row = h("ol", { class: "drawer__years" }, ys.map((y) => h("li", null, link(`/${y}/`, h("b", { text: String(y) }), h("span", { text: (S.chapters[y] || {}).title || "" })))));
       body.append(many ? h("div", { class: "drawer__grp" }, h("p", { class: "drawer__g", text: `${g}–${g + 4}` }), row) : row);
     });
     body.append(h("p", { class: "drawer__h", text: "Sections" }));
-    const secs = [["#cover", "Cover"], ["#events", "Programs & conferences"], ["#recognition", "Recognition"], ["#development", "Leadership development"], ["#endorsements", "In their words"], ["#about", "About me"], ["#next", "Next chapter & contact"]];
-    body.append(h("ul", { class: "drawer__secs" }, secs.filter(([id]) => { const n = $(id.slice(1)); return n && !n.hidden; }).map(([id, t]) => h("li", null, link(id, t)))));
+    const secs = [["cover", "Cover"], ["events", "Programs & conferences"], ["recognition", "Recognition"], ["development", "Leadership development"], ["endorsements", "In their words"], ["about", "About me"], ["next", "Next chapter & contact"]];
+    body.append(h("ul", { class: "drawer__secs" }, secs.filter(([id]) => { const n = $(id); return n && (isYearPage || !n.hidden); }).map(([id, t]) => h("li", null, link(isYearPage ? `/#${id}` : `#${id}`, t)))));
     body.append(h("p", { class: "drawer__h", text: "Looking for one role?" }));
     const ixl = h("button", { type: "button", class: "drawer__ix", text: "Open the searchable Index →" });
-    ixl.addEventListener("click", () => { closeDrawer(false); setMode("index"); scrollTo({ top: 0, behavior: "auto" }); });
+    ixl.addEventListener("click", () => { closeDrawer(false); if (isYearPage) { location.href = "/#volunteering"; return; } setMode("index"); scrollTo({ top: 0, behavior: "auto" }); });
     body.append(ixl);
   })();
   tocBtn.addEventListener("click", () => (drawer.classList.contains("open") ? closeDrawer() : openDrawer()));
@@ -195,7 +207,7 @@
 
     const share = h("button", { class: "chap__share", type: "button", text: "Copy link" });
     share.addEventListener("click", async () => {
-      const url = `${location.origin === "null" ? "" : location.origin}${location.pathname}#${y}`;
+      const url = `${location.origin === "null" ? "" : location.origin}/${y}/`;
       let ok = false;
       try { await navigator.clipboard.writeText(url); ok = true; } catch (_) {}
       share.textContent = ok ? "Copied ✓" : url;
@@ -245,9 +257,27 @@
           return b;
         })));
     }
-    chapterEls.push(el);
+    if (y === shownYear) chapterEls.push(el);
   });
   $("chapterList").append(...chapterEls);
+  const yTitle = (y) => (S.chapters[y] || {}).title || "";
+  if (isYearPage) {
+    const prev = years[yearIdx - 1], next = years[yearIdx + 1];
+    const nav = h("nav", { class: "chapnav", "aria-label": "Other chapters" },
+      prev ? h("a", { class: "chapnav__a", href: `/${prev}/` }, h("small", { text: "← Previous chapter" }), h("b", { text: String(prev) }), h("span", { text: yTitle(prev) })) : h("span"),
+      h("button", { class: "chapnav__all", type: "button", text: "All chapters" }),
+      next ? h("a", { class: "chapnav__a chapnav__a--r", href: `/${next}/` }, h("small", { text: "Next chapter →" }), h("b", { text: String(next) }), h("span", { text: yTitle(next) })) : h("a", { class: "chapnav__a chapnav__a--r", href: "/" }, h("small", { text: "Back to the book" }), h("b", { text: "Home" }), h("span", { text: "Programs, recognition and about" })));
+    nav.querySelector(".chapnav__all").addEventListener("click", () => openDrawer());
+    $("chapters").after(nav);
+  } else if (years.length > 1) {
+    const j = h("aside", { class: "journey" },
+      h("p", { class: "journey__k", text: "The full journey" }),
+      h("h3", { text: `${years.length} chapters, ${years[0]} to ${years[years.length - 1]}` }),
+      h("p", { text: "This page shows only the latest chapter. Every earlier year has a chapter of its own." }),
+      h("button", { class: "btn btn--gold", type: "button", text: "Access the full volunteering journey" }));
+    j.querySelector("button").addEventListener("click", () => openDrawer());
+    $("chapters").after(j);
+  }
 
   /* ---------- Chapter-driven globe ---------- */
   const chapCanvas = $("chapGlobe"), cover = $("coverGlobe");
@@ -280,42 +310,45 @@
   window.addEventListener("globe:select", (e) => {
     const f = D.flagships.find((x) => x.id === e.detail); if (!f) return;
     const chap = $(`y${f.year}`);
+    if (!chap) { location.href = `/${f.year}/`; return; }
     if (chap && !(activeYear === f.year)) chap.scrollIntoView(scrollOpts());
     setActive(f.year); pinnedUntil = performance.now() + 9000; showFlag(f);
   });
 
   /* Which chapter is in the middle of the screen? Also drives the pager and the drawer. */
   const pgNow = $("pgNow");
-  const stopsList = () => [$("cover"), ...chapterEls, $("next")];
-  let ticking = false;
+  const stopsList = () => [$("cover"), ...chapterEls, $("next")].filter((t) => !t.hidden);
+  let ticking = false, tourYear = null;
   const onScroll = () => {
     ticking = false;
     const mid = innerHeight * (innerWidth <= 960 ? 0.6 : 0.42);
-    let cur = "cover";
-    const targets = [$("cover"), ...chapterEls, $("next")];
+    let cur = isYearPage ? chapterEls[0].id : "cover";
+    const targets = stopsList();
     for (const t of targets) { if (t.getBoundingClientRect().top <= mid) cur = t.id; }
     const curChap = chapterEls.find((e) => e.id === cur);
-    pgNow.textContent = curChap ? curChap.dataset.year : cur === "next" ? "Next" : "Cover";
+    pgNow.textContent = isYearPage ? String(shownYear) : curChap ? curChap.dataset.year : cur === "next" ? "Next" : "Cover";
     $("pager").classList.toggle("is-cover", cur === "cover");
-    paintDrawer(curChap ? `#${curChap.dataset.year}` : `#${cur}`);
+    paintDrawer(curChap ? `/${curChap.dataset.year}/` : `#${cur}`);
     const c = chapterEls.find((e) => e.id === cur);
+    if (tourOn && tourYear) return;
     if (c) setActive(Number(c.dataset.year));
-    else if (cur === "cover" && chapGlobe) setActive(years[0]);
+    else if (cur === "cover" && chapGlobe) setActive(shownYear);
   };
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener("resize", onScroll);
   pgNow.addEventListener("click", openDrawer);
   const pgHop = (d) => { const st = stopsList(); let c = 0; st.forEach((t, i) => { if (t.getBoundingClientRect().top <= innerHeight * 0.42 + 4) c = i; }); st[Math.max(0, Math.min(st.length - 1, c + d))].scrollIntoView(scrollOpts()); };
-  $("pgPrev").addEventListener("click", () => pgHop(-1)); $("pgNext").addEventListener("click", () => pgHop(1));
+  $("pgPrev").addEventListener("click", () => (isYearPage ? (yearIdx > 0 ? (location.href = `/${years[yearIdx - 1]}/`) : (location.href = "/")) : pgHop(-1)));
+  $("pgNext").addEventListener("click", () => (isYearPage ? (yearIdx < years.length - 1 ? (location.href = `/${years[yearIdx + 1]}/`) : (location.href = "/")) : pgHop(1)));
   onScroll();
-  if (!activeYear) setActive(years[0]);
+  if (!activeYear) setActive(shownYear);
 
   /* ---------- Events carousel ---------- */
   const evType = (r) => /chair|organi[sz]er|secretar|coordinator|representative/i.test(r) ? "Leadership" : /speaker/i.test(r) ? "Speaker" : /competitor/i.test(r) ? "Competitor" : /ambassador/i.test(r) ? "Ambassador" : "Participant";
   const EV_RANK = { Leadership: 0, Speaker: 1, Competitor: 2, Ambassador: 3, Participant: 4 };
   (() => {
     const track = $("eventTrack"), car = $("eventCar");
-    const evs = D.events.map((e, i) => ({ e, i, t: evType(e.role) })).sort((a, b) => EV_RANK[a.t] - EV_RANK[b.t] || a.i - b.i);
+    const evs = D.events.map((e, i) => ({ e, i, t: evType(e.role) })).sort((a, b) => (a.e.year || 9999) - (b.e.year || 9999) || a.i - b.i);
     const n = evs.length;
     const cards = evs.map(({ e, t }, k) => h("article", { class: `evc evc--${t.toLowerCase()}`, "aria-label": `${k + 1} of ${n}` },
       h("div", { class: "evc__top" }, h("span", { class: "evc__type", text: t }), h("span", { class: "evc__no", text: e.year ? String(e.year) : String(k + 1).padStart(2, "0") })),
@@ -392,17 +425,38 @@
   })();
 
   /* ---------- Development ---------- */
-  D.development.forEach((d, i) => {
-    const ongoing = /ongoing|current/i.test(d.status);
-    $("devList").append(reveal(h("li", { class: "led" + (ongoing ? " led--on" : "") },
-      h("span", { class: "led__dot", "aria-hidden": "true" }),
-      h("div", { class: "led__main" },
-        h("p", { class: "led__status", text: d.status }),
-        h("h3", { class: "led__name", text: d.name }),
-        h("p", { class: "led__provider", text: d.provider }),
-        h("p", { class: "led__topics", text: d.topics.join("  ·  ") }),
-        d.links.length ? h("div", { class: "rc__links" }, d.links.map((l) => h("a", { href: l.url, target: "_blank", rel: "noopener noreferrer", text: `${l.label} ↗` }))) : null)), 0.04 * (i % 4)));
-  });
+  (() => {
+    const root = $("devList"), items = D.development;
+    if (!items.length) return;
+    const isOn = (d) => /ongoing|current/i.test(d.status);
+    const strip = h("div", { class: "road__strip", role: "tablist", "aria-label": "Leadership development milestones" });
+    const panel = h("div", { class: "road__panel", role: "tabpanel", "aria-live": "polite" });
+    const stops = items.map((d, i) => {
+      const t = h("button", { class: "road__stop" + (isOn(d) ? " is-on" : ""), type: "button", role: "tab", id: `road-${i}`, "aria-selected": "false", tabindex: "-1" },
+        h("span", { class: "road__dot", "aria-hidden": "true" }), h("span", { class: "road__n", text: String(i + 1).padStart(2, "0") }), h("span", { class: "road__t", text: d.short || d.name }));
+      t.addEventListener("click", () => select(i, false));
+      return t;
+    });
+    const select = (i, focus) => {
+      const d = items[i];
+      stops.forEach((s, k) => { s.setAttribute("aria-selected", String(k === i)); s.tabIndex = k === i ? 0 : -1; s.classList.toggle("is-sel", k === i); });
+      panel.setAttribute("aria-labelledby", `road-${i}`);
+      panel.replaceChildren(h("p", { class: "road__status" + (isOn(d) ? " road__status--on" : ""), text: d.status }), h("h3", { class: "road__name", text: d.name }), h("p", { class: "road__prov", text: d.provider }),
+        h("ul", { class: "road__topics" }, d.topics.map((x) => h("li", { text: x }))),
+        d.links.length ? h("div", { class: "rc__links" }, d.links.map((l) => h("a", { href: l.url, target: "_blank", rel: "noopener noreferrer", text: `${l.label} ↗` }))) : null);
+      panel.classList.remove("swap"); void panel.offsetWidth; panel.classList.add("swap");
+      if (focus) stops[i].focus();
+      const s = stops[i]; if (strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: s.offsetLeft - (strip.clientWidth - s.offsetWidth) / 2, behavior: reduced ? "auto" : "smooth" });
+    };
+    strip.addEventListener("keydown", (e) => {
+      const cur = stops.findIndex((s) => s.getAttribute("aria-selected") === "true");
+      const k = e.key === "ArrowRight" || e.key === "ArrowDown" ? cur + 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? cur - 1 : e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : null;
+      if (k === null) return; e.preventDefault(); e.stopPropagation(); select(Math.max(0, Math.min(items.length - 1, k)), true);
+    });
+    strip.append(h("span", { class: "road__line", "aria-hidden": "true" }), ...stops);
+    root.append(strip, panel);
+    const start = items.findIndex(isOn); select(start >= 0 ? start : items.length - 1, false);
+  })();
 
   /* ---------- Endorsements (hidden until there is something real, or ?placeholders) ---------- */
   const quotes = S.endorsements.filter((q) => !q.placeholder || SHOW_PH);
@@ -428,6 +482,10 @@
     $("focus").append(b);
   });
   P.education.forEach((e, i) => $("eduList").append(reveal(h("li", null, h("div", { class: "edu__school", text: e.school }), h("div", { class: "edu__degree", text: e.degree }), e.when && h("div", { class: "edu__when", text: e.when })), i * 0.07)));
+  if (P.research && P.research.length) {
+    $("researchBlock").hidden = false; $("researchTitle").textContent = P.researchTitle || "Research experience";
+    P.research.forEach((e, i) => $("researchList").append(reveal(h("li", null, h("div", { class: "edu__school", text: e.school }), h("div", { class: "edu__degree", text: e.degree }), e.when && h("div", { class: "edu__when", text: e.when })), i * 0.07)));
+  }
   const LEVEL = { native: 1, c2: 0.95, c1: 0.85, b2: 0.7, b1: 0.5, a2: 0.35, a1: 0.2, n1: 0.8, n2: 0.6, n3: 0.4, n4: 0.25, n5: 0.15 };
   const ringSvg = (frac) => {
     const ns = "http://www.w3.org/2000/svg", C = 2 * Math.PI * 34, svg = document.createElementNS(ns, "svg");
@@ -440,7 +498,7 @@
     h("div", { class: "ring__dial" }, ringSvg(LEVEL[l.level.toLowerCase()] ?? 0.5), h("span", { class: "ring__lvl", text: l.level })), h("span", { class: "ring__name", text: l.name })), i * 0.06)));
 
   /* ---------- Next chapter + contact ---------- */
-  D.roles.filter(isCurrent).sort((a, b) => (a.start < b.start ? 1 : -1)).forEach((r, i) =>
+  D.roles.filter((r) => isCurrent(r) && r.now !== false).sort((a, b) => (a.start < b.start ? 1 : -1)).forEach((r, i) =>
     $("nowList").append(reveal(h("li", null, h("a", { href: `#${r.id}` }, h("span", { class: "now__tag", text: `Since ${r.start.slice(0, 4)}` }), h("span", { class: "now__role", text: r.title }), h("span", { class: "now__org", text: r.org }))), i * 0.05)));
   const mail = `${P.email.user}@${P.email.domain}`;
   const copyBtn = h("button", { class: "btn btn--gold", type: "button", text: "Copy email" });
@@ -507,7 +565,7 @@
     if (id === "volunteering") { setMode("index"); scrollTo({ top: 0, behavior: "auto" }); return; }
     if ($("indexView").hidden === false) setMode("story");
     requestAnimationFrame(() => {
-      if (/^\d{4}$/.test(id)) { const c = $(`y${id}`); if (c) c.scrollIntoView(scrollOpts()); return; }
+      if (/^\d{4}$/.test(id) && years.includes(Number(id))) { if (Number(id) !== shownYear) location.replace(`/${id}/`); else { const c = $(`y${id}`); if (c) c.scrollIntoView(scrollOpts()); } return; }
       const node = $(id); if (!node) return;
       if (node.tagName === "DETAILS") {
         node.open = true; node.scrollIntoView(scrollOpts("center"));
@@ -517,12 +575,9 @@
   };
   addEventListener("hashchange", openFromHash);
   openFromHash();
-  /* A chapter page such as /2025/ opens on its own chapter. */
-  const pageYear = document.documentElement.dataset.chapter;
-  if (pageYear && !location.hash) requestAnimationFrame(() => { const c = $(`y${pageYear}`); if (c) c.scrollIntoView({ block: "start", behavior: "auto" }); });
 
   /* Arrow keys move between chapters (left and right), except inside inputs, the carousel and the chat. */
-  const stops = () => [$("cover"), ...chapterEls, $("next")];
+  const stops = () => [$("cover"), ...chapterEls, $("next")].filter((t) => !t.hidden);
   const hopChapter = (dir) => {
     const st = stops(), mid = innerHeight * 0.42;
     let cur = 0; st.forEach((t, i) => { if (t.getBoundingClientRect().top <= mid + 4) cur = i; });
@@ -551,7 +606,7 @@
   const tour = $("tour"), DUR = 6500;
   const steps = () => [
     { el: $("cover"), text: S.tour.start },
-    ...chapterEls.map((c) => ({ el: c, text: S.tour[c.dataset.year] || `${c.dataset.year}` })),
+    ...years.map((y) => ({ el: $("chapters"), year: y, text: S.tour[y] || `${y}` })),
     { el: $("events"), text: S.tour.events }, { el: $("recognition"), text: S.tour.recognition }, { el: $("development"), text: S.tour.development },
     { el: $("about"), text: S.tour.about }, { el: $("next"), text: S.tour.end }
   ].filter((s) => s.el && s.text);
@@ -561,6 +616,8 @@
     tourI = Math.max(0, Math.min(TS.length - 1, i));
     const s = TS[tourI];
     $("tourText").textContent = s.text;
+    tourYear = s.year || null;
+    if (s.year) setActive(s.year);
     s.el.scrollIntoView(scrollOpts());
     const fill = $("tourFill");
     fill.style.transition = "none"; fill.style.width = "0";
@@ -568,8 +625,8 @@
     void fill.offsetWidth; fill.style.transition = `width ${DUR}ms linear`; fill.style.width = "100%";
     tourTimer = setTimeout(() => { if (tourI >= TS.length - 1) stopTour(); else goStep(tourI + 1); }, DUR);
   };
-  const startTour = () => { setMode("story"); TS = steps(); tourOn = true; tour.hidden = false; goStep(0); };
-  function stopTour() { tourOn = false; clearTimeout(tourTimer); tour.hidden = true; }
+  const startTour = () => { if (isYearPage) { location.href = "/"; return; } setMode("story"); TS = steps(); tourOn = true; tour.hidden = false; goStep(0); };
+  function stopTour() { tourOn = false; tourYear = null; clearTimeout(tourTimer); tour.hidden = true; }
   $("tourBtn").addEventListener("click", startTour);
   $("tourNext").addEventListener("click", () => goStep(tourI + 1));
   $("tourPrev").addEventListener("click", () => goStep(tourI - 1));

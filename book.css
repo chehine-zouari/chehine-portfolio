@@ -423,3 +423,33 @@ body.drawer-open { overflow: hidden; }
 /* year in numbers */
 .yn { display: flex; flex-wrap: wrap; gap: .6rem 1.8rem; margin: 1.2rem 0 .4rem; padding: .9rem 0; border-block: 1px solid var(--rule); }
 .yn div { display: flex; flex-direction: column; } .yn dd { font: 600 1.7rem/1 var(--serif); color: var(--gold); order: -1; } .yn dt { font: 400 .62rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mut); margin-top: .3rem; }
+
+/* ---------- Year pages, journey card, chapter navigation ---------- */
+body.is-year #chapters { padding-top: 6.5rem; }
+.journey { max-width: 760px; width: calc(100% - 2.4rem); margin: 3rem auto 1rem; padding: 1.8rem 1.6rem; text-align: center; border-radius: 22px; border: 1px solid rgba(245,184,74,.45); background: radial-gradient(circle at 50% 0, rgba(245,184,74,.12), transparent 70%), rgba(255,255,255,.04); }
+.journey__k { font: 500 .68rem var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.journey h3 { font: 600 1.7rem/1.2 var(--serif); margin: .5rem 0; } .journey p:not(.journey__k) { color: var(--tx2); margin-bottom: 1.2rem; }
+.chapnav { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: stretch; max-width: 1100px; margin: 3rem auto 2rem; padding-inline: var(--gut, 1.2rem); }
+.chapnav__a { display: flex; flex-direction: column; gap: .15rem; padding: 1rem 1.2rem; border-radius: 16px; border: 1px solid var(--rule); background: rgba(255,255,255,.04); color: var(--tx); text-decoration: none; }
+.chapnav__a:hover { border-color: var(--gold); } .chapnav__a--r { text-align: right; align-items: flex-end; }
+.chapnav__a small { font: 500 .66rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); } .chapnav__a b { font: 600 1.6rem var(--serif); } .chapnav__a span { color: var(--mut); font-size: .85rem; }
+.chapnav__all { align-self: center; border: 1px solid var(--rule); background: none; color: var(--tx); font: 500 .8rem var(--mono); padding: .6rem 1rem; border-radius: 999px; cursor: pointer; } .chapnav__all:hover { border-color: var(--gold); }
+@media (max-width: 700px) { .chapnav { grid-template-columns: 1fr 1fr; } .chapnav__all { grid-column: 1 / -1; order: 3; } }
+
+/* ---------- Leadership development roadmap ---------- */
+.road__strip { position: relative; display: flex; gap: 0; overflow-x: auto; padding: .4rem .2rem 1.1rem; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.road__line { position: absolute; left: 1rem; right: 1rem; top: 1.45rem; height: 2px; background: linear-gradient(90deg, var(--ieee), var(--gold)); opacity: .45; min-width: calc(100% - 2rem); }
+.road__stop { position: relative; flex: 0 0 168px; display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: 0 .5rem; background: none; border: 0; color: var(--tx); cursor: pointer; text-align: center; scroll-snap-align: center; font: inherit; }
+.road__dot { width: 20px; height: 20px; border-radius: 50%; background: var(--bg); border: 2px solid var(--ieee); position: relative; z-index: 1; transition: transform .25s, background .25s, box-shadow .25s; margin-top: .3rem; }
+.road__stop:hover .road__dot { transform: scale(1.2); }
+.road__stop.is-on .road__dot { border-color: var(--gold); }
+.road__stop.is-sel .road__dot { background: var(--gold); border-color: var(--gold); transform: scale(1.35); box-shadow: 0 0 0 6px rgba(245,184,74,.2); }
+.road__n { font: 500 .66rem var(--mono); letter-spacing: .14em; color: var(--mut); } .road__t { font: 600 .92rem/1.25 var(--serif); }
+.road__stop.is-sel .road__t { color: var(--gold); }
+.road__stop:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 10px; }
+.road__panel { margin-top: .6rem; padding: 1.5rem 1.6rem; border-radius: 20px; border: 1px solid var(--rule); background: rgba(255,255,255,.045); }
+.road__panel.swap { animation: roadin .35s ease both; } @keyframes roadin { from { opacity: 0; transform: translateY(8px); } }
+.road__status { font: 500 .68rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mut); } .road__status--on { color: var(--gold); }
+.road__name { font: 600 1.6rem/1.2 var(--serif); margin: .3rem 0; } .road__prov { color: var(--tx2); }
+.road__topics { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 .4rem; } .road__topics li { font-size: .82rem; padding: .3rem .7rem; border-radius: 999px; border: 1px solid var(--rule); color: var(--tx2); }
+@media (prefers-reduced-motion: reduce) { .road__panel.swap { animation: none; } }
